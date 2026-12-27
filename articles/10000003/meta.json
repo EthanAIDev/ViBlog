@@ -1,6 +1,8 @@
 {
   "id": "10000003",
   "title": "【DeepSeek+LoRA+FastAPI】开发人员如何微调大模型并暴露接口给后端调用",
+  "listTitle": "用 LoRA 微调 DeepSeek，再用 FastAPI 部署",
+  "excerpt": "从训练数据和显存需求入手，跑通一次小规模微调，并把模型封装成后端可以调用的接口。",
   "type": "教程",
   "date": "2026-04-18",
   "displayDate": "2026.04.18",

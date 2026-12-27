@@ -37,3 +37,6 @@ public/_headers
 public/media/
 output/
 .impeccable/review/
+
+# Local Penpot review exports include workspace URLs and third-party research screenshots.
+/design-prototypes/*-penpot/

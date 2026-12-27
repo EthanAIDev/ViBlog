@@ -5,6 +5,19 @@ import { site, resolveSite } from '../site.config.mjs';
 
 const directory = process.env.BUILD_DIR || 'dist';
 const checks = [];
+const readManifest = async (name) =>
+  JSON.parse(await fs.readFile(path.join(directory, name, 'manifest.json'), 'utf8'));
+const articles = await readManifest('articles');
+const projects = await readManifest('projects');
+const routes = [
+  'index.html',
+  'posts/index.html',
+  'projects/index.html',
+  'about/index.html',
+  '404.html',
+  ...articles.map(({ id }) => `articles/${id}/index.html`),
+  ...projects.map(({ id }) => `projects/${id}/index.html`),
+];
 async function check(name, run) {
   try {
     await run();
@@ -48,19 +61,18 @@ await check('crawler rules match the chosen release environment', () => {
   assert.ok(robots.includes(site.indexable ? 'Allow: /' : 'Disallow: /'));
   if (site.indexable) assert.ok(robots.includes(`Sitemap: ${site.siteUrl}/sitemap.xml`));
   assert.ok(!sitemap.includes('localhost') && !sitemap.includes('404') && !sitemap.includes('.html?'));
-  if (site.siteUrl) assert.equal((sitemap.match(/<loc>/g) || []).length, 10);
+  if (site.siteUrl) assert.equal((sitemap.match(/<loc>/g) || []).length, routes.length - 1);
   else assert.equal((sitemap.match(/<loc>/g) || []).length, 0);
 });
-
-const routes = ['index.html', 'posts/index.html', 'projects/index.html', 'about/index.html', '404.html'];
-for (const id of ['10000001', '10000002', '10000003']) routes.push(`articles/${id}/index.html`);
-for (const id of ['p001', 'p002', 'p003']) routes.push(`projects/${id}/index.html`);
 
 await check('all content routes have correct index and sharing metadata', async () => {
   for (const route of routes) {
     const html = await fs.readFile(path.join(directory, route), 'utf8');
     const indexable = site.indexable && route !== '404.html';
-    assert.ok(html.includes(`name="robots" content="${indexable ? 'index, follow' : 'noindex, nofollow'}"`), route);
+    assert.ok(
+      html.includes(`name="robots" content="${indexable ? 'index, follow' : 'noindex, nofollow'}"`),
+      route,
+    );
     assert.ok(html.includes('property="og:image"'), route);
     assert.ok(html.includes('name="twitter:card" content="summary_large_image"'), route);
     const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
@@ -73,6 +85,60 @@ await check('all content routes have correct index and sharing metadata', async 
   }
 });
 
+await check('all pages provide navigation, a single heading and a two-mode theme switch', async () => {
+  for (const route of routes) {
+    const html = await fs.readFile(path.join(directory, route), 'utf8');
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, route);
+    assert.equal((html.match(/data-theme-toggle\b/g) || []).length, 1, route);
+    assert.ok(!html.includes('data-theme-choice='), route);
+    assert.ok(html.includes('id="main-nav"') && html.includes('id="quick-search"'), route);
+    assert.ok(!html.includes('href="/preview/'), route);
+    const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
+    for (const [, target] of html.matchAll(/\s(?:popovertarget|data-dialog|aria-controls)="([^"]+)"/g)) {
+      assert.ok(ids.has(target), route + ' missing target #' + target);
+    }
+  }
+});
+
+await check('site links, anchors and local display images resolve in the static output', async () => {
+  const origin = 'https://site.invalid';
+  const pages = new Map();
+  for (const route of routes) {
+    pages.set(
+      '/' + route.replace(/index\.html$/, ''),
+      await fs.readFile(path.join(directory, route), 'utf8'),
+    );
+  }
+  const files = new Set();
+  for (const [pathname, html] of pages) {
+    for (const [, href] of html.matchAll(/<a\s[^>]*?\bhref="([^"]+)"/g)) {
+      const url = new URL(href, origin + pathname);
+      if (url.origin !== origin) continue;
+      const target = pages.get(url.pathname);
+      if (!target) {
+        files.add(decodeURIComponent(url.pathname));
+      } else if (url.hash) {
+        const id = decodeURIComponent(url.hash.slice(1));
+        assert.ok(target.includes('id="' + id + '"'), pathname + ' has no target for ' + href);
+      }
+    }
+    for (const [, src] of html.matchAll(/\b(?:src|data-gallery-image)="(\/[^/"][^"]*)"/g)) {
+      files.add(decodeURIComponent(new URL(src, origin).pathname));
+    }
+  }
+  for (const src of files) {
+    assert.ok((await fs.stat(path.join(directory, src))).size > 0, src);
+  }
+});
+
+await check('home desk has six objects, linked projects and article previews', async () => {
+  const html = await fs.readFile(path.join(directory, 'index.html'), 'utf8');
+  assert.equal((html.match(/class="toy"/g) || []).length, 6);
+  assert.equal((html.match(/class="project-chip"/g) || []).length, Math.min(projects.length, 2));
+  assert.equal((html.match(/class="note-link"/g) || []).length, Math.min(articles.length, 5));
+  assert.ok(!html.includes('SiliconHero'));
+});
+
 await check('share image is a real 1200 by 630 JPEG', async () => {
   const { default: sharp } = await import('sharp');
   const metadata = await sharp(path.join(directory, 'social/cover.jpg')).metadata();
@@ -81,21 +147,30 @@ await check('share image is a real 1200 by 630 JPEG', async () => {
   assert.equal(metadata.format, 'jpeg');
 });
 
-await check('responsive display assets exist and heavy hero plates & CJK font bundles are eliminated', async () => {
-  const manifest = JSON.parse(await fs.readFile(path.join(directory, 'media/manifest.json'), 'utf8'));
-  for (const image of Object.values(manifest)) {
-    for (const variant of image.variants) {
-      assert.equal((await fs.stat(path.join(directory, variant.src))).size, variant.bytes);
+await check(
+  'responsive display assets exist and heavy hero plates & CJK font bundles are eliminated',
+  async () => {
+    const manifest = JSON.parse(await fs.readFile(path.join(directory, 'media/manifest.json'), 'utf8'));
+    for (const image of Object.values(manifest)) {
+      for (const variant of image.variants) {
+        assert.equal((await fs.stat(path.join(directory, variant.src))).size, variant.bytes);
+      }
     }
-  }
-  for (const route of ['index.html', 'projects/index.html', 'about/index.html', 'projects/p001/index.html', 'articles/10000001/index.html']) {
-    const html = await fs.readFile(path.join(directory, route), 'utf8');
-    assert.ok(/<img[^>]+srcset="[^"]+\/media\//.test(html), route);
-  }
-  const astroFiles = await fs.readdir(path.join(directory, '_astro'));
-  const heavyCjkFonts = astroFiles.filter((f) => /noto-(sans|serif)-sc/i.test(f));
-  assert.equal(heavyCjkFonts.length, 0, `Unexpected heavy CJK font chunks: ${heavyCjkFonts.join(', ')}`);
-});
+    for (const route of [
+      'index.html',
+      'projects/index.html',
+      'about/index.html',
+      'projects/p001/index.html',
+      'articles/10000001/index.html',
+    ]) {
+      const html = await fs.readFile(path.join(directory, route), 'utf8');
+      assert.ok(/<img[^>]+srcset="[^"]+\/media\//.test(html), route);
+    }
+    const astroFiles = await fs.readdir(path.join(directory, '_astro'));
+    const heavyCjkFonts = astroFiles.filter((f) => /noto-(sans|serif)-sc/i.test(f));
+    assert.equal(heavyCjkFonts.length, 0, `Unexpected heavy CJK font chunks: ${heavyCjkFonts.join(', ')}`);
+  },
+);
 
 await fs.mkdir('.impeccable/review', { recursive: true });
 await fs.writeFile(

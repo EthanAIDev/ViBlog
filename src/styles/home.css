@@ -1,0 +1,462 @@
+.intro {
+  position: relative;
+  width: min(100%, 1440px);
+  height: clamp(550px, 40vw, 578px);
+  margin: auto;
+  isolation: isolate;
+  overflow: clip;
+}
+.intro-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(40px, 4vw, 58px);
+  text-align: center;
+}
+.portrait,
+.article-author img {
+  border-radius: 50%;
+  overflow: hidden;
+  background: white;
+}
+.portrait {
+  width: 72px;
+  aspect-ratio: 1;
+  transition:
+    transform 0.4s var(--spring),
+    box-shadow 0.3s;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.portrait:hover {
+  transform: rotate(-6deg) scale(1.1);
+  box-shadow:
+    0 0 0 4px var(--tint),
+    var(--shadow);
+}
+.intro h1 {
+  font-size: clamp(42px, 3.85vw, 56px);
+  margin: 20px 0 0;
+  letter-spacing: -0.04em;
+  line-height: 1.32;
+  padding-left: 0.4em;
+}
+.intro h1 span {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+.intro-line {
+  color: var(--muted);
+  margin: 21px 0 0;
+  font-size: clamp(22px, 2vw, 29px);
+  letter-spacing: -0.014em;
+  font-weight: 500;
+  padding-left: 0.44em;
+}
+.intro-work,
+.project-chip,
+.intro-links,
+.intro-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.intro-work {
+  color: var(--muted);
+  margin-top: 17px;
+  font-size: clamp(20px, 1.72vw, 25px);
+  gap: clamp(12px, 1.5vw, 24px);
+  font-weight: 500;
+}
+.project-chip {
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 8px 16px;
+  min-height: 55px;
+  font-size: clamp(18px, 1.46vw, 21px);
+  font-weight: 780;
+  color: var(--ink);
+  background: var(--panel);
+  letter-spacing: -0.04em;
+  box-shadow: 0 2px 4px rgb(15 18 30 / 0.02);
+}
+.project-chip svg {
+  color: var(--blue);
+  stroke-width: 2;
+}
+.project-chip img {
+  transition: transform 0.4s var(--spring);
+}
+.project-chip:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: color-mix(in srgb, var(--blue) 44%, var(--line));
+}
+.project-chip:hover img {
+  transform: rotate(-9deg) scale(1.16);
+}
+.project-chip:hover svg {
+  transform: translate(2px, -2px);
+}
+.intro-links {
+  margin-top: 35px;
+  font-size: 17px;
+  font-weight: 600;
+  gap: 30px;
+}
+.intro-links a {
+  gap: 10px;
+  padding: 10px;
+}
+.intro-links::before {
+  content: '';
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  order: 1;
+}
+.intro-links a:last-child {
+  order: 2;
+}
+.intro-links a:hover {
+  color: var(--blue);
+}
+.intro-links a:first-child:hover svg {
+  transform: translateY(4px);
+}
+.intro-links a:last-child:hover svg {
+  transform: translate(3px, -3px);
+}
+.desk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.keepsake {
+  position: absolute;
+  pointer-events: auto;
+  translate: calc(var(--dx, 0) * var(--depth)) calc(var(--dy, 0) * var(--depth));
+  transition: translate 0.6s var(--ease);
+  --depth: 17px;
+}
+.crt {
+  width: 9.5%;
+  left: 13.2%;
+  top: 6.4%;
+  --depth: -22px;
+}
+.disk {
+  width: 8.2%;
+  right: 16.35%;
+  top: 4%;
+  --depth: 24px;
+}
+.keys {
+  width: 9.65%;
+  left: 6.4%;
+  top: 41.5%;
+  --depth: 30px;
+}
+.rover {
+  width: 11%;
+  right: 5.7%;
+  top: 33.5%;
+  --depth: -30px;
+}
+.chip {
+  width: 7.5%;
+  left: 18.9%;
+  top: 69.5%;
+  --depth: -19px;
+}
+.camera {
+  width: 8.75%;
+  right: 18.4%;
+  top: 66.5%;
+  --depth: 18px;
+}
+.toy {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform 0.6s var(--spring);
+  -webkit-user-select: none;
+  border-radius: 30%;
+}
+.toy img {
+  pointer-events: none;
+  width: 100%;
+  transition:
+    transform 0.48s var(--spring),
+    filter 0.4s;
+  filter: drop-shadow(0 8px 6px rgb(24 28 55 / 0.055));
+}
+.toy.held {
+  transition: none;
+  cursor: grabbing;
+}
+.toy-hint {
+  pointer-events: none;
+  position: absolute;
+  opacity: 0;
+  left: 50%;
+  top: 100%;
+  white-space: nowrap;
+  padding: 4px 12px;
+  font-size: 13px;
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  transform: translate(-50%, -4px);
+  transition:
+    opacity 0.2s,
+    transform 0.3s;
+}
+@media (hover: hover) {
+  .toy:hover img,
+  .toy:focus-visible img {
+    transform: translateY(-5px) rotate(-6deg) scale(1.1);
+    filter: drop-shadow(0 18px 11px rgb(24 28 55 / 0.16));
+  }
+  .keepsake:nth-child(even) .toy:hover img {
+    transform: translateY(-6px) rotate(6deg) scale(1.1);
+  }
+  .toy:not(.held):is(:hover, :focus-visible) .toy-hint {
+    opacity: 1;
+    transform: translate(-50%, -1px);
+    transition-delay: 0.13s;
+  }
+}
+.toy:active img {
+  transform: scale(0.96);
+}
+.object-note {
+  position: fixed;
+  inset: auto;
+  width: min(282px, 100% - 24px);
+  padding: 19px 21px;
+  margin: 0;
+  color: var(--ink);
+  background: var(--panel);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.object-note:popover-open {
+  animation: appear 0.25s var(--ease);
+}
+.object-note strong {
+  font-size: 18px;
+}
+.object-note .icon-button {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+}
+.object-note p {
+  color: var(--muted);
+  margin: 7px 0 13px;
+}
+.object-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--blue);
+  font-weight: 700;
+}
+.object-note a:hover svg {
+  transform: translateX(4px);
+}
+.latest {
+  margin-top: clamp(54px, 5.4vw, 80px);
+}
+.latest .section-head {
+  margin-bottom: 19px;
+}
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+@keyframes settle {
+  0% {
+    opacity: 0.62;
+    transform: translateY(12px) scale(0.84) rotate(-10deg);
+  }
+  70% {
+    transform: translateY(-3px) scale(1.03) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro-copy > * {
+    animation: appear 0.5s var(--ease) backwards;
+  }
+  .intro-line {
+    animation-delay: 0.045s;
+  }
+  .intro-work {
+    animation-delay: 0.09s;
+  }
+  .intro-links {
+    animation-delay: 0.13s;
+  }
+  .toy img {
+    animation: bob calc(4.5s + var(--order) * 0.31s) ease-in-out calc(-1.3s * var(--order)) infinite;
+  }
+  .toy:is(:hover, :focus-visible, .held) img {
+    animation-play-state: paused;
+  }
+  .keepsake {
+    animation: settle 0.64s var(--ease) calc(0.04s * var(--order)) backwards;
+  }
+}
+@media (max-width: 1050px) and (min-width: 761px) {
+  .intro-work {
+    gap: 11px;
+    font-size: 19px;
+  }
+  .project-chip {
+    font-size: 17px;
+    padding: 7px 12px;
+    gap: 6px;
+    min-height: 46px;
+  }
+  .project-chip img {
+    width: 29px;
+  }
+  .keys {
+    left: 2%;
+    top: 44%;
+  }
+  .rover {
+    right: 2%;
+    top: 42%;
+  }
+  .chip {
+    top: 73%;
+  }
+  .camera {
+    top: 71%;
+  }
+  .intro h1 {
+    font-size: 41px;
+  }
+  .intro-line {
+    font-size: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .intro {
+    height: auto;
+    min-height: 365px;
+    padding-bottom: 46px;
+  }
+  .intro-copy {
+    padding-top: 99px;
+  }
+  .portrait,
+  .recent-label,
+  .rover,
+  .chip,
+  .camera {
+    display: none;
+  }
+  .intro h1 {
+    font-size: clamp(29px, 8.58vw, 42px);
+    margin: 0;
+  }
+  .intro-line {
+    font-size: clamp(15px, 4.36vw, 21px);
+    margin-top: 16px;
+  }
+  .intro-work {
+    margin-top: 25px;
+    font-size: 15px;
+    gap: 6px;
+    width: 100%;
+  }
+  .project-chip {
+    gap: 6px;
+    padding: 6px 10px;
+    min-height: 41px;
+    font-size: clamp(13px, 3.64vw, 17px);
+    letter-spacing: -0.045em;
+  }
+  .project-chip img {
+    width: 25px;
+  }
+  .project-chip svg {
+    width: 16px;
+  }
+  .intro-links {
+    margin-top: 18px;
+    font-size: 15px;
+    gap: 16px;
+  }
+  .intro-links a {
+    gap: 6px;
+  }
+  .intro-links svg {
+    width: 17px;
+  }
+  .desk {
+    width: min(100%, 500px);
+    margin: auto;
+  }
+  .crt {
+    width: 70px;
+    left: calc(50% - 35px);
+    top: 13px;
+  }
+  .keys {
+    width: 63px;
+    left: 7%;
+    top: 26px;
+  }
+  .disk {
+    width: 55px;
+    right: 8%;
+    top: 29px;
+  }
+  .latest .section-head {
+    margin-bottom: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .intro-work {
+    gap: 5px;
+  }
+  .project-chip {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .project-chip img {
+    width: 21px;
+  }
+  .project-chip svg {
+    width: 13px;
+  }
+}
+@media (max-width: 315px) {
+  .project-chip svg,
+  .project-chip img {
+    display: none;
+  }
+}

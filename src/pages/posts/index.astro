@@ -1,15 +1,18 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PageTitle from '../../components/PageTitle.astro';
 import ArticleIndex from '../../components/ArticleIndex';
 import { getPosts } from '../../lib/content';
 const posts = getPosts();
 ---
-<Layout title="文章 — Ethan" page="posts">
-  <div class="page-shell">
-    <header class="collection-heading">
-      <h1>Notes from the lab<span>.</span></h1>
-      <p>技术笔记与工程复盘，写下怎么做，也记录为什么。</p>
-    </header>
-    <ArticleIndex posts={posts} client:idle />
+
+<Layout
+  title="技术笔记 — ViBlog"
+  description="Ethan 的 AI 工程笔记，记录大模型推理、微调部署和智能体开发。"
+  page="posts"
+>
+  <div class="wrap collection archive">
+    <PageTitle title="技术笔记" object="keys" description="关于大模型、智能体，以及我在开发中遇到的问题。" />
+    <ArticleIndex posts={posts} client:load />
   </div>
 </Layout>

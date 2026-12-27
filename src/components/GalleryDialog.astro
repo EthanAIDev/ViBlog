@@ -1,4 +1,29 @@
 ---
 import Icon from './Icon.astro';
 ---
-<dialog id="gallery-dialog" class="gallery-dialog" aria-label="图片预览"><button type="button" class="dialog-close" aria-label="关闭图片"><Icon name="close" size={24}/></button><figure><div class="dialog-image"></div><figcaption></figcaption></figure></dialog>
+
+<dialog id="gallery-dialog" class="gallery-dialog" aria-label="图片预览">
+  <div class="viewer">
+    <button type="button" class="icon-button dialog-close" aria-label="关闭图片" autofocus>
+      <Icon name="close" />
+    </button>
+    <figure>
+      <div class="dialog-image">
+        <img alt="" />
+      </div>
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+    <div class="viewer-tools">
+      <button type="button" class="icon-button" data-step="-1" aria-label="上一张">
+        <Icon name="back" />
+      </button>
+      <span class="counter"></span>
+      <button type="button" class="icon-button" data-step="1" aria-label="下一张">
+        <Icon name="arrow" />
+      </button>
+      <a class="original-image" target="_blank" rel="noopener noreferrer">
+        查看原图 <Icon name="diagonal" size={15} />
+      </a>
+    </div>
+  </div>
+</dialog>

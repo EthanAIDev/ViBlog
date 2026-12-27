@@ -1,7 +1,7 @@
 {
   "name": "ethan-ai-lab",
   "version": "1.0.0",
-  "description": "Ethan 的认知剧场、技术文章与项目作品集",
+  "description": "ViBlog · Ethan 的 AI 项目与技术笔记",
   "scripts": {
     "start": "npm run dev",
     "assets": "node scripts/sync-public.mjs && node scripts/optimize-images.mjs",
@@ -23,7 +23,6 @@
     "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource-variable/noto-sans-sc": "^5.3.1",
     "@fontsource-variable/noto-serif-sc": "^5.3.1",
-    "@fontsource/chakra-petch": "^5.3.0",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "astro": "^7.4.2",
@@ -40,7 +39,6 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "sharp": "0.35.5",
-    "three": "^0.186.1",
     "unified": "^11.0.5"
   },
   "devDependencies": {
@@ -49,7 +47,6 @@
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.186.0",
     "playwright": "^1.64.1",
     "typescript": "^6.0.3"
   },

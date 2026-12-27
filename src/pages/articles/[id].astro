@@ -2,98 +2,112 @@
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import GalleryDialog from '../../components/GalleryDialog.astro';
+import NoteList from '../../components/NoteList.astro';
+import ResponsiveImage from '../../components/ResponsiveImage.astro';
 import { getPosts, getArticleMarkdown, renderMarkdown, getTableOfContents } from '../../lib/content';
 import 'katex/dist/katex.min.css';
+import '../../styles/reading.css';
 
 export function getStaticPaths() {
   return getPosts().map((post) => ({ params: { id: post.id }, props: { post } }));
 }
-
 const { post } = Astro.props;
-const html = await renderMarkdown(getArticleMarkdown(post.id), `/articles/${post.id}/`);
+const html = await renderMarkdown(getArticleMarkdown(post.id), post.href);
 const toc = getTableOfContents(html);
-const others = getPosts().filter((item) => item.id !== post.id);
+// Keep long paired punctuation and the Chinese subtitle together at line breaks.
+const [, lead, rest] = post.title.match(/^(【.+?】|.{5,}?：|.{5,}?｜)(.+)$/) || [];
+const others = getPosts()
+  .filter((item) => item.id !== post.id)
+  .slice(0, 2);
 ---
-<Layout title={`${post.title} — Ethan`} description={post.summary} page="article">
-  <div class="reading-progress" aria-hidden="true" />
 
-  <div class="article-page-wrap">
-    <a class="back-link" href="/posts/"><Icon name="back" size={18} />全部文章</a>
-
-    <div class:list={['article-layout', toc.length === 0 && 'no-toc']}>
-      {toc.length > 0 && (
-        <aside class="toc-sidebar" aria-label="文章章节导航">
-          <div class="toc-sidebar-title">OUTLINE · {toc.length}</div>
-          <nav aria-label="文章目录">
-            <ol>
-              {toc.map((heading) => (
-                <li class:list={[heading.depth === 3 && 'toc-subheading']}>
-                  <a href={'#' + heading.id}>{heading.text}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </aside>
-      )}
-
+<Layout title={`${post.title} — ViBlog`} description={post.excerpt || post.summary} page="article">
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="wrap reader">
+    <div class="reader-top">
+      <a class="back-link" href="/posts/">
+        <Icon name="back" size={17} /> 全部文章
+      </a>
+      <button type="button" class="copy-button" data-copy-url>
+        <Icon name="link" size={17} />
+        <span>复制链接</span>
+      </button>
+    </div>
+    <div class:list={['article-layout', !toc.length && 'no-toc']}>
       <article class="article-shell">
         <header class="article-heading">
-          <div class="article-meta">
+          <div class="meta">
             <time datetime={post.date}>{post.displayDate}</time>
             <span>{post.type}</span>
             <span>约 {post.minutes} 分钟</span>
           </div>
-          <h1>{post.title}</h1>
-          <div class="writing-tags">
-            {post.tags.map((tag) => (
-              <a href={`/posts/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
-            ))}
+          <h1>
+            {lead ? (
+              <>
+                <span class:list={['title-lead', lead.startsWith('【') && 'bracketed']}>{lead}</span>
+                {rest}
+              </>
+            ) : (
+              post.title
+            )}
+          </h1>
+          <div class="byline">
+            <a class="article-author" href="/about/">
+              <ResponsiveImage src="/assets/avatars/about-avatar.jpg" alt="" sizes="36px" loading="eager" />
+              Ethan
+            </a>
+            <div class="writing-tags">
+              {post.tags.map((tag) => (
+                <a href={`/posts/?tag=${encodeURIComponent(tag)}`}>#{tag}</a>
+              ))}
+            </div>
           </div>
         </header>
-
-        <div class="article-author">
-          <span class="author-initial">E</span>
-          <div>
-            <a href="/about/">Ethan</a>
-            <span>AI Agent 开发工程师 · 技术创作者</span>
-          </div>
-        </div>
-
         {toc.length > 0 && (
           <details class="article-toc">
-            <summary>文章目录 <span>{toc.length} 个章节</span></summary>
+            <summary>
+              文章目录 <Icon name="chevron" size={18} />
+            </summary>
             <nav aria-label="移动端文章目录">
-              <ol>
-                {toc.map((heading) => (
-                  <li class:list={[heading.depth === 3 && 'toc-subheading']}>
-                    <a href={'#' + heading.id}>{heading.text}</a>
-                  </li>
-                ))}
-              </ol>
+              {toc.map(({ id, text, depth }) => (
+                <a class:list={[depth === 3 && 'toc-subheading']} href={'#' + id}>
+                  {text}
+                </a>
+              ))}
             </nav>
           </details>
         )}
-
         <div class="prose" set:html={html} />
-
         <div class="article-end">
-          <span>— End of this thought.</span>
-          <a class="text-link" href="/posts/">回到笔记 <Icon /></a>
+          <a class="back-link" href="/posts/">
+            <Icon name="back" size={17} /> 全部文章
+          </a>
+          <a class="subtle-link" href="/about/#contact">
+            和我交流 <Icon name="diagonal" size={17} />
+          </a>
         </div>
       </article>
+      {toc.length > 0 && (
+        <aside class="toc-sidebar" aria-label="文章章节导航">
+          <strong>本篇目录</strong>
+          <nav aria-label="文章目录" data-outline>
+            {toc.map(({ id, text, depth }) => (
+              <a class:list={[depth === 3 && 'toc-subheading']} href={'#' + id}>
+                {text}
+              </a>
+            ))}
+          </nav>
+        </aside>
+      )}
     </div>
+    {others.length > 0 && (
+      <section class="related">
+        <div class="section-head">
+          <h2>接着读</h2>
+        </div>
+        <NoteList posts={others} />
+      </section>
+    )}
   </div>
-
-  <section class="related-reading page-shell" data-reveal>
-    <h2>顺着这条思路。</h2>
-    {others.slice(0, 2).map((item) => (
-      <a href={item.href}>
-        <span>{item.type}</span>
-        <h3>{item.title}</h3>
-        <Icon name="diagonal" />
-      </a>
-    ))}
-  </section>
-
   <GalleryDialog />
 </Layout>

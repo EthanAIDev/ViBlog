@@ -32,6 +32,8 @@ function buildArticlesManifest() {
     manifest.push({
       type: meta.type,
       title: meta.title,
+      listTitle: meta.listTitle,
+      excerpt: meta.excerpt,
       date: meta.date,
       displayDate: meta.displayDate,
       tags: meta.tags,

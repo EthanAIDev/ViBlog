@@ -13,6 +13,11 @@
   },
   "gallery": [
     {
+      "src": "images/viblog-d.webp",
+      "alt": "ViBlog 现在的首页",
+      "caption": "新版首页 · 项目和技术笔记"
+    },
+    {
       "src": "images/01-首页_1778583670515.png",
       "alt": "01-首页",
       "caption": "01-首页"
@@ -50,11 +55,11 @@
   ],
   "displayName": "ViBlog",
   "focus": "Personal web / creative coding",
-  "cardSummary": "一个持续生长的个人空间。收藏做过的项目，也记录把想法变成现实的过程。",
+  "cardSummary": "用 Markdown 写作，整理项目和开发过程。",
   "technologies": [
     "Astro",
     "React",
-    "Three.js",
+    "Markdown",
     "TypeScript"
   ]
 }

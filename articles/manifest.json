@@ -2,6 +2,8 @@
   {
     "type": "实地笔记",
     "title": "从 Token 到 Softmax：大模型生成全过程解析笔记",
+    "listTitle": "从 Token 到 Softmax，大模型怎样生成文本？",
+    "excerpt": "跟着一次推理，走过向量嵌入、注意力计算和概率分布等五个阶段，看模型怎样预测下一个词。",
     "date": "2026-04-22",
     "displayDate": "2026.04.22",
     "tags": [
@@ -17,6 +19,8 @@
   {
     "type": "教程",
     "title": "【DeepSeek+LoRA+FastAPI】开发人员如何微调大模型并暴露接口给后端调用",
+    "listTitle": "用 LoRA 微调 DeepSeek，再用 FastAPI 部署",
+    "excerpt": "从训练数据和显存需求入手，跑通一次小规模微调，并把模型封装成后端可以调用的接口。",
     "date": "2026-04-18",
     "displayDate": "2026.04.18",
     "tags": [
@@ -34,6 +38,8 @@
   {
     "type": "教程",
     "title": "近年 AI 应用技术串讲与优质文档分享｜Agent、Skill、OpenClaw、Harness……",
+    "listTitle": "从 Agent 到 Harness，一份 AI 开发阅读清单",
+    "excerpt": "从模型架构、Agent 和 Skill 说起，整理 OpenClaw 与 Harness 的入门资料和原始文档。",
     "date": "2026-03-06",
     "displayDate": "2026.03.06",
     "tags": [

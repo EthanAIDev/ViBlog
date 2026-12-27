@@ -4,109 +4,157 @@ import Icon from '../../components/Icon.astro';
 import GalleryDialog from '../../components/GalleryDialog.astro';
 import ResponsiveImage from '../../components/ResponsiveImage.astro';
 import { getProjects, renderMarkdown } from '../../lib/content';
+import { desk, projectObjects } from '../../lib/desk';
+import '../../styles/reading.css';
 
 export function getStaticPaths() {
-  return getProjects().map((project) => ({ params: { id: project.id }, props: { project } }));
+  const projects = getProjects();
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
 }
-
-const { project } = Astro.props;
-const assetBase = `/projects/${project.id}/`;
-const overview = await renderMarkdown(project.overviewMd, assetBase);
-const technologies = await renderMarkdown(project.techStackMd, assetBase);
-const implementation = await renderMarkdown(project.implementationMd, assetBase);
-const next = getProjects()[(getProjects().findIndex((item) => item.id === project.id) + 1) % getProjects().length];
+const { project, next } = Astro.props;
+const { href, gallery, links } = project;
+const sections = await Promise.all(
+  [
+    ['overview', '项目概述', project.overviewMd],
+    ['technology', '技术选型', project.techStackMd],
+    ['implementation', '实现过程', project.implementationMd],
+  ]
+    .filter(([, , md]) => md)
+    .map(async ([id, title, md]) => ({ id, title, html: await renderMarkdown(md, href) })),
+);
+const hero = project.id === 'p002' ? gallery.find((g) => g.src.includes('会话页')) : undefined;
+const cover = hero ? href + hero.src : project.cover;
+const label = (text: string) => text.replace(/^\d+[\s-]*/, '').replace(/\.(png|webp|jpe?g)$/i, '');
 ---
-<Layout title={`${project.name} — Ethan`} description={project.shortSummary} page="project">
-  <div class="page-shell project-detail">
-    <a class="back-link" href="/projects/"><Icon name="back" size={18} />全部项目</a>
 
-    <header class="project-detail-heading">
-      <h1>{project.name}</h1>
-      <div class="project-record">
-        <span>{project.id.toUpperCase()}</span>
-        <span>{project.focus}</span>
+<Layout title={`${project.name} — ViBlog`} description={project.shortSummary} page="project">
+  <div class="wrap case" data-project={project.id}>
+    <div class="reader-top">
+      <a class="back-link" href="/projects/">
+        <Icon name="back" size={17} /> 全部项目
+      </a>
+      <button type="button" class="copy-button" data-copy-url>
+        <Icon name="link" size={17} />
+        <span>复制链接</span>
+      </button>
+    </div>
+    <header class="case-heading">
+      <div class="case-name">
+        <img src={desk[projectObjects[project.id] || 'chip'].src} alt="" width="68" height="68" />
+        <h1>{project.name}</h1>
       </div>
-      <div class="project-detail-summary">
-        <p>{project.shortSummary}</p>
-        <div class="project-detail-links">
-          <a class="button" href={project.links.github} target="_blank" rel="noopener noreferrer">
-            查看源码 <Icon name="diagonal" size={18} />
+      <p>{project.shortSummary}</p>
+      <div class="actions">
+        {links.github && (
+          <a class="button" href={links.github} target="_blank" rel="noopener noreferrer">
+            查看源码 <Icon name="diagonal" size={17} />
           </a>
-          {project.links.docs && (
-            <a class="btn-ghost" href={project.links.docs} target="_blank" rel="noopener noreferrer">
-              项目文档 <Icon name="diagonal" size={16} />
-            </a>
-          )}
-        </div>
+        )}
+        {links.docs && (
+          <a class="subtle-link" href={links.docs} target="_blank" rel="noopener noreferrer">
+            项目文档 <Icon name="diagonal" size={17} />
+          </a>
+        )}
+        {gallery.length > 0 && (
+          <a class="subtle-link" href="#gallery">
+            浏览界面 <Icon name="down" size={17} />
+          </a>
+        )}
       </div>
     </header>
-
-    <div class="detail-cover" data-reveal>
-      <ResponsiveImage src={project.cover} alt={project.title + '主界面'} loading="eager" fetchpriority="high" sizes="92vw" />
-    </div>
-
+    <button
+      type="button"
+      class="display-stage case-hero"
+      data-gallery-image={cover}
+      data-caption={hero ? label(hero.caption || hero.alt) : project.title}
+      aria-label="放大项目界面"
+    >
+      <span class="product-window">
+        <ResponsiveImage
+          src={cover}
+          alt={project.title + '界面'}
+          loading="eager"
+          fetchpriority="high"
+          sizes="(max-width:1200px) 90vw, 1040px"
+        />
+      </span>
+      <span class="zoom-icon">
+        <Icon name="zoom" size={19} />
+      </span>
+    </button>
     <div class="case-layout">
       <aside class="case-nav">
-        <p>{project.title}</p>
-        <nav aria-label="项目内容" data-scroll-spy>
-          <span class="case-nav-indicator" aria-hidden="true" />
-          <a href="#overview" aria-current="location">项目概述</a>
-          <a href="#technology">技术选型</a>
-          <a href="#implementation">实现过程</a>
-          <a href="#gallery">界面档案</a>
+        <strong>{project.title}</strong>
+        <nav aria-label="项目内容" data-outline>
+          {sections.map(({ id, title }) => (
+            <a href={'#' + id}>{title}</a>
+          ))}
+          {gallery.length > 0 && <a href="#gallery">界面档案</a>}
         </nav>
-        <div class="technology-list">
-          {project.technologies.map((item) => <span>{item}</span>)}
-        </div>
+        <ul class="technology-list" aria-label="技术栈">
+          {project.technologies.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
       </aside>
-
       <div class="case-content">
         {project.id === 'p003' && (
-          <div class="version-note">
-            本网站现采用 Astro、React 与 Three.js 构建。下方文档与截图保留原版 ViBlog 的实现记录，当前源码以仓库为准。
-          </div>
+          <p class="version-note">
+            现在的 ViBlog 使用 Astro 和 React 构建。下文记录早期版本的实现，界面档案保留了历次改版，最新实现见{' '}
+            <a href={links.github}>GitHub</a>。
+          </p>
         )}
-        <section id="overview" data-reveal>
-          <h2>项目概述</h2>
-          <div class="prose" set:html={overview} />
-        </section>
-        <section id="technology" data-reveal>
-          <h2>技术选型</h2>
-          <div class="prose" set:html={technologies} />
-        </section>
-        <section id="implementation" data-reveal>
-          <h2>实现过程</h2>
-          <div class="prose" set:html={implementation} />
-        </section>
-      </div>
-    </div>
-
-    <section id="gallery" class="project-gallery" data-reveal>
-      <div class="section-heading">
-        <h2>界面档案。</h2>
-      </div>
-      <div class="gallery-grid">
-        {project.gallery.map((image) => (
-          <figure>
-            <button
-              type="button"
-              data-gallery-image={assetBase + image.src}
-              data-caption={image.caption || image.alt}
-              aria-label={`放大查看：${image.alt}`}
-            >
-              <ResponsiveImage src={assetBase + image.src} alt={image.alt} sizes="(max-width: 760px) 90vw, 45vw" />
-            </button>
-            <figcaption>{image.caption || image.alt}</figcaption>
-          </figure>
+        {sections.map(({ id, title, html }) => (
+          <section id={id}>
+            <h2>{title}</h2>
+            <div class="prose" set:html={html} />
+          </section>
         ))}
       </div>
-    </section>
-
-    <a class="next-project" href={next.href} aria-label={`继续探索：${next.name}`}>
-      <h2>{next.name}</h2>
-      <Icon name="diagonal" size={38} />
-    </a>
+    </div>
+    {gallery.length > 0 && (
+      <section id="gallery" class="project-gallery">
+        <div class="section-head">
+          <h2>界面档案</h2>
+          <span>{gallery.length} 张</span>
+        </div>
+        <div class="gallery-grid">
+          {gallery.map((image, i) => (
+            <figure>
+              <button
+                type="button"
+                data-gallery-image={href + image.src}
+                data-caption={label(image.caption || image.alt)}
+                aria-label={`放大查看${image.alt}`}
+              >
+                <ResponsiveImage
+                  src={href + image.src}
+                  alt={image.alt}
+                  sizes="(max-width: 720px) 90vw, 44vw"
+                />
+                <span class="zoom-icon">
+                  <Icon name="zoom" size={18} />
+                </span>
+              </button>
+              <figcaption>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                {label(image.caption || image.alt)}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+    {next.id !== project.id && (
+      <a class="next-project" href={next.href}>
+        <span>下一个项目</span>
+        <h2>{next.name}</h2>
+        <Icon name="diagonal" size={32} />
+      </a>
+    )}
   </div>
-
   <GalleryDialog />
 </Layout>

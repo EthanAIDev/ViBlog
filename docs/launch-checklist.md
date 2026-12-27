@@ -8,7 +8,7 @@
 - 默认 `SITE_ENV=preview`：页面 `noindex, nofollow`，robots 禁止抓取；canonical 与分享地址采用已确认的正式域名，不使用 localhost。
 - 正式发布设置 `SITE_ENV=production`；默认域名为 `https://exl.qzz.io`，可通过 `SITE_URL` 覆盖。域名必须是完整 HTTPS 源地址，不能带子路径、查询或本地地址。不合法时构建失败。
 - 支持 `.env` 本地配置，示例见 `.env.example`；托管平台直接设置同名构建环境变量。
-- 上线前执行 `npm run check`、`npm run build` 和 `node scripts/inspect-release.mjs`。生产预览复用 `scripts/inspect-theatre.mjs` 与 `scripts/inspect-lab.mjs`，设置 `PREVIEW_URL` 指向实际预览地址。
+- 上线前执行 `npm run check`、`npm run build` 和 `node scripts/inspect-release.mjs`。在 `npm run preview` 提供的地址检查两种配色、键盘搜索、项目图库、文章目录与手机导航。后文关于三维装置的检查记录仅对应旧版。
 - `_headers` 提供 HTML 重新验证和带哈希资源长缓存；须确认所选平台支持该文件，并检查实际 HTTP 响应。
 - 正式域名启用 HTTPS；验证不存在路径返回 404、旧 `.html` 与 query ID 入口继续可达。
 - 发布前保留 Git 提交；首发后复验主要路由和分享信息，失败时回到前一版本。

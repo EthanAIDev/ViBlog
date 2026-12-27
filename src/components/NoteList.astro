@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import type { Post } from '../lib/content';
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+<div class="note-list">
+  {posts.map((post) => (
+    <a class="note-link" href={post.href}>
+      <time datetime={post.date}>{post.displayDate}</time>
+      <h3>{post.listTitle || post.title}</h3>
+      <span class="note-topic">{post.tags[0] || post.type}</span>
+      <span class="minutes">{post.minutes} 分钟</span>
+      <Icon name="diagonal" size={21} />
+    </a>
+  ))}
+</div>

@@ -1,0 +1,44 @@
+---
+import type { Project } from '../lib/content';
+import Icon from './Icon.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+interface Props {
+  project: Project;
+  expanded?: boolean;
+}
+const { project, expanded = false } = Astro.props;
+const conversation =
+  project.id === 'p002' ? project.gallery.find((item) => item.src.includes('会话页')) : undefined;
+const image = conversation ? project.href + conversation.src : project.cover;
+const descriptions: Record<string, string> = {
+  p001: '从经营问题到 SQL、图表和分析过程。',
+  p002: '用自然语言查询股票行情，比较价格走势。',
+};
+---
+
+<article class="project-card" data-project={project.id}>
+  <a class="card-link" href={project.href}>
+    <div class="display-stage">
+      <div class="product-window">
+        <ResponsiveImage
+          src={image}
+          alt={project.name + ' 界面预览'}
+          sizes="(max-width: 720px) 84vw, (max-width: 1280px) 40vw, 510px"
+          loading={expanded || project.id === 'p001' ? 'eager' : 'lazy'}
+        />
+      </div>
+    </div>
+    <div class="card-title">
+      <h3>{project.name}</h3>
+      <Icon name="diagonal" size={25} />
+    </div>
+    <p>{expanded ? project.shortSummary : descriptions[project.id] || project.shortSummary}</p>
+    {expanded && (
+      <ul class="technology-list" aria-label="技术栈">
+        {project.technologies.map((t) => (
+          <li>{t}</li>
+        ))}
+      </ul>
+    )}
+  </a>
+</article>

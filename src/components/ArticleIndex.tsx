@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Post } from '../lib/content';
 import ReactIcon from './ReactIcon';
 
@@ -10,24 +10,24 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
   const [category, setCategory] = useState('全部');
   const [tag, setTag] = useState('全部');
   const [page, setPage] = useState(1);
-  const hydrated = useRef(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const qParam = params.get('q') || '';
     const catParam = params.get('category') || '全部';
     const tagParam = params.get('tag') || '全部';
-    const pageParam = Math.max(1, Number(params.get('page')) || 1);
+    const pageParam = Math.max(1, Math.floor(Number(params.get('page')) || 1));
 
     setQuery(qParam);
     if (categories.includes(catParam)) setCategory(catParam);
     if (tags.includes(tagParam)) setTag(tagParam);
     setPage(pageParam);
-    hydrated.current = true;
+    setHydrated(true);
   }, [categories, tags]);
 
   useEffect(() => {
-    if (!hydrated.current) return;
+    if (!hydrated) return;
     const url = new URL(location.href);
     if (query.trim()) url.searchParams.set('q', query.trim());
     else url.searchParams.delete('q');
@@ -37,8 +37,8 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
     else url.searchParams.delete('tag');
     if (page > 1) url.searchParams.set('page', String(page));
     else url.searchParams.delete('page');
-    history.replaceState(null, '', url);
-  }, [query, category, tag, page]);
+    if (location.href !== url.href) history.replaceState(history.state, '', url);
+  }, [query, category, tag, page, hydrated]);
 
   const filtered = useMemo(
     () =>
@@ -46,7 +46,7 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
         (post) =>
           (category === '全部' || post.type === category) &&
           (tag === '全部' || post.tags.includes(tag)) &&
-          `${post.title} ${post.summary} ${post.tags.join(' ')}`
+          `${post.title} ${post.listTitle || ''} ${post.excerpt || ''} ${post.summary} ${post.tags.join(' ')}`
             .toLocaleLowerCase()
             .includes(query.trim().toLocaleLowerCase()),
       ),
@@ -54,6 +54,9 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
   );
 
   const pages = Math.ceil(filtered.length / 8);
+  useEffect(() => {
+    if (page > Math.max(1, pages)) setPage(Math.max(1, pages));
+  }, [page, pages]);
   const hasActiveFilter = Boolean(query.trim()) || category !== '全部' || tag !== '全部';
 
   function toggleTag(value: string) {
@@ -74,7 +77,15 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
       <div className="article-tools">
         <div className="search-field">
           <div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              aria-hidden="true"
+            >
               <circle cx="10" cy="10" r="7" />
               <path d="m15 15 5 5" />
             </svg>
@@ -82,7 +93,7 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
               id="article-search"
               type="search"
               aria-label="搜索文章"
-              placeholder="搜索标题、主题或关键词（按 / 聚焦）"
+              placeholder="搜索技术笔记"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -96,6 +107,7 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
                 }
               }}
             />
+            {!query && <kbd aria-hidden="true">/</kbd>}
             {query && (
               <button
                 type="button"
@@ -106,7 +118,15 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
                   setPage(1);
                 }}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <path d="M18 6 6 18M6 6l12 12" />
                 </svg>
               </button>
@@ -114,6 +134,7 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
           </div>
         </div>
         <div className="category-field">
+          <ReactIcon name="chevron" size={16} />
           <select
             id="article-category"
             aria-label="按分类筛选"
@@ -134,12 +155,7 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
 
       <div className="topic-filter" role="group" aria-label="按主题筛选">
         {tags.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={tag === value}
-            onClick={() => toggleTag(value)}
-          >
+          <button key={value} type="button" aria-pressed={tag === value} onClick={() => toggleTag(value)}>
             {value === '全部' ? '所有主题' : value}
           </button>
         ))}
@@ -170,9 +186,9 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
             </div>
             <div className="writing-body">
               <h2>
-                <a href={post.href}>{post.title}</a>
+                <a href={post.href}>{post.listTitle || post.title}</a>
               </h2>
-              <p>{post.summary}</p>
+              <p>{post.excerpt || post.summary}</p>
               <div className="writing-tags">
                 {post.tags.map((item) => (
                   <button
@@ -193,7 +209,7 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
         ))}
         {filtered.length === 0 && (
           <div className="empty-state">
-            <h2>这条思路，还没写下来。</h2>
+            <h2>没有匹配的笔记</h2>
             <p>试试另一个关键词，或清除筛选看看全部笔记。</p>
             <button type="button" className="button" onClick={clear}>
               清除筛选
@@ -204,13 +220,27 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
 
       {pages > 1 && (
         <nav className="pagination" aria-label="文章分页">
-          <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>
+          <button
+            type="button"
+            disabled={page === 1}
+            onClick={() => {
+              setPage(page - 1);
+              window.scrollTo(0, 0);
+            }}
+          >
             上一页
           </button>
           <span>
             {page} / {pages}
           </span>
-          <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)}>
+          <button
+            type="button"
+            disabled={page === pages}
+            onClick={() => {
+              setPage(page + 1);
+              window.scrollTo(0, 0);
+            }}
+          >
             下一页
           </button>
         </nav>

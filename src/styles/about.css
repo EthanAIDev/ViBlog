@@ -1,0 +1,246 @@
+.wrap.about {
+  max-width: 995px;
+}
+.bio,
+.profile-row {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  gap: 6%;
+}
+.bio {
+  padding: 85px 0 95px;
+  align-items: center;
+}
+.bio h1 {
+  font-size: clamp(36px, 3.8vw, 52px);
+  margin-bottom: 25px;
+}
+.bio p,
+.profile-text p {
+  line-height: 1.95;
+  font-size: 17px;
+  color: var(--muted);
+}
+.bio p + p {
+  margin-top: 8px;
+}
+.bio .actions {
+  margin-top: 32px;
+}
+.bio-art {
+  position: relative;
+  width: 76%;
+  max-width: 230px;
+  transform: rotate(-6deg);
+  transition: transform 0.6s var(--spring);
+}
+.bio-art:hover {
+  transform: rotate(-2deg);
+}
+.bio-art img:first-child {
+  width: 100%;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 8px var(--panel),
+    0 14px 32px #15152f12;
+}
+.bio-camera {
+  position: absolute;
+  width: 41%;
+  bottom: -3%;
+  right: -10%;
+  transform: rotate(16deg);
+  filter: drop-shadow(0 6px 8px #060b1d1a);
+}
+.bio-art span {
+  left: -9%;
+  right: auto;
+  top: 3%;
+  font-size: 31px;
+}
+.profile-row {
+  border-top: 1px solid var(--line);
+  padding: 58px 0;
+}
+.profile-row h2 {
+  font-size: 25px;
+}
+.profile-row h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.profile-text p + p {
+  margin-top: 19px;
+}
+.profile-text a,
+.contact-links :is(a, button):hover {
+  color: var(--blue);
+}
+.profile-text a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tools > div + div {
+  margin-top: 30px;
+}
+.tools ul {
+  margin-top: 13px;
+}
+.journey {
+  padding: 0;
+  list-style: none;
+}
+.journey li {
+  padding: 0 0 34px 29px;
+  position: relative;
+  border-left: 1px solid var(--line);
+}
+.journey li:last-child {
+  padding-bottom: 0;
+  border-color: transparent;
+}
+.journey li::before {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  left: -5px;
+  top: 8px;
+  background: var(--faint);
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 5px var(--paper);
+}
+.journey li:first-child::before {
+  background: var(--blue);
+  box-shadow: 0 0 0 5px var(--tint);
+}
+.journey span {
+  font: 14px var(--mono);
+  color: var(--faint);
+}
+.journey h3 {
+  margin: 9px 0;
+}
+.journey p {
+  line-height: 1.85;
+  color: var(--muted);
+}
+.contact {
+  padding-bottom: 0;
+}
+.contact-links {
+  margin-top: -12px;
+}
+.contact-links > div,
+.contact-links > a,
+.contact-links > button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 650;
+}
+.contact-links > div {
+  padding: 9px 0;
+}
+.contact-links > div a {
+  display: flex;
+  align-items: center;
+}
+.contact-links :is(a, .qr-button) > span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  width: 122px;
+}
+.contact-links :is(a, .qr-button) > svg {
+  margin-left: 10px;
+}
+.contact-links .copy-button {
+  margin-left: auto;
+}
+.qr-button:hover svg {
+  transform: rotate(90deg);
+}
+.qr-dialog {
+  width: min(350px, 90vw);
+  padding: 35px;
+  text-align: center;
+}
+.qr-dialog form {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.qr-dialog p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 5px 0 18px;
+}
+.qr-dialog img {
+  margin: auto;
+  border-radius: 12px;
+}
+@media (max-width: 760px) {
+  .bio,
+  .profile-row {
+    display: block;
+  }
+  .bio {
+    padding: 45px 0 52px;
+  }
+  .bio-art {
+    width: 118px;
+    margin: 0 0 32px 8px;
+  }
+  .bio-art span {
+    font-size: 18px;
+    left: -12%;
+  }
+  .bio h1 {
+    font-size: clamp(29px, 8.5vw, 37px);
+    margin-bottom: 16px;
+  }
+  .bio p,
+  .profile-text p,
+  .journey p {
+    font-size: 16px;
+  }
+  .profile-row {
+    padding: 36px 0;
+  }
+  .profile-row h2 {
+    font-size: 22px;
+    margin-bottom: 26px;
+  }
+  .contact {
+    padding-bottom: 0;
+  }
+  .contact-links :is(a, .qr-button) > span {
+    width: 87px;
+    font-size: 13px;
+  }
+  .contact-links > div svg {
+    display: none;
+  }
+  .contact-links .copy-button svg {
+    display: block;
+  }
+  .contact-links > div,
+  .contact-links > a,
+  .contact-links > button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .contact-links .copy-button span {
+    display: none;
+  }
+  .contact-links .copy-button {
+    padding-inline: 6px;
+  }
+}

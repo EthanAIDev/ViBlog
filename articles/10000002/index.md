@@ -5,7 +5,7 @@
 ## 📌 核心流程概览
 
 ```mermaid
-graph LR
+graph TD
     A[输入 Token] --> B(1. 输入表示)
     B --> C{2. Transformer Block × N}
     C -->|内部 | D[多头自注意力]

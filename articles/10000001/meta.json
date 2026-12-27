@@ -1,6 +1,8 @@
 {
   "id": "10000001",
   "title": "近年 AI 应用技术串讲与优质文档分享｜Agent、Skill、OpenClaw、Harness……",
+  "listTitle": "从 Agent 到 Harness，一份 AI 开发阅读清单",
+  "excerpt": "从模型架构、Agent 和 Skill 说起，整理 OpenClaw 与 Harness 的入门资料和原始文档。",
   "type": "教程",
   "date": "2026-03-06",
   "displayDate": "2026.03.06",
