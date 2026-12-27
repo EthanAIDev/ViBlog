@@ -1,0 +1,76 @@
+---
+import Glyph from './Glyph.astro';
+import { concepts } from './catalog';
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>ViBlog · 首页原型对比</title>
+  </head>
+  <body class="review">
+    <header>
+      <strong>ViBlog <span>首页原型</span></strong>
+      <nav aria-label="首页设计">
+        {Object.entries(concepts).map(([id, title]) =>
+          <a href={'#'+id} data-id={id}>{id.toUpperCase()} <span>{title}</span></a>)}
+      </nav>
+      <div class="tools">
+        <button data-mode="desktop" title="自适应预览" aria-label="自适应预览" aria-pressed="true"><Glyph name="desktop" size={18}/></button>
+        <button data-mode="phone" title="手机预览" aria-label="手机预览" aria-pressed="false"><Glyph name="phone" size={17}/></button>
+        <a id="standalone" href="/preview/a/" title="单独打开首页" aria-label="单独打开首页" target="_blank" rel="noopener"><Glyph name="expand" size={16}/></a>
+      </div>
+    </header>
+    <main><iframe title="首页预览"></iframe></main>
+    <script>
+      const frame = document.querySelector('iframe')!;
+      const choices = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav a[data-id]'));
+      const modes = document.querySelectorAll<HTMLButtonElement>('[data-mode]');
+      const open = document.querySelector<HTMLAnchorElement>('#standalone')!;
+      function select() {
+        const current = choices.find(link => link.hash === location.hash) || choices[0];
+        choices.forEach(link => link.setAttribute('aria-current', String(link === current)));
+        frame.src = open.href = '/preview/' + current.dataset.id + '/';
+      }
+      modes.forEach(button => button.onclick = () => {
+        document.body.classList.toggle('mobile', button.dataset.mode === 'phone');
+        modes.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      });
+      window.addEventListener('hashchange', select);
+      choices.forEach(link => link.addEventListener('click', () => {
+        if (link.hash === location.hash) select();
+      }));
+      select();
+    </script>
+  </body>
+</html>
+<style>
+  * { box-sizing: border-box }
+  .review { margin:0; display:grid; grid-template-rows:auto minmax(0,1fr); height:100dvh; color:#eee; background:#202124; font:13px system-ui, sans-serif }
+  header, nav, .tools, a, button, main { display:flex; align-items:center }
+  header { justify-content:space-between; padding:9px 22px; background:#171719; gap:10px; border-bottom:1px solid #ffffff16 }
+  strong { font-size:16px; letter-spacing:-.5px }
+  strong span { font-size:12px; font-weight:400; color:#aaa; margin-left:6px; letter-spacing:0 }
+  nav, .tools { gap:3px }
+  a, button { font:inherit; line-height:1; justify-content:center; background:none; color:#adaeb3; border:0; height:34px; border-radius:6px; cursor:pointer; text-decoration:none }
+  nav a { font-weight:650; padding-inline:17px; gap:8px }
+  nav span { font-weight:450 }
+  a:hover, button:hover { color:#fff; background:#ffffff0d }
+  [aria-current=true], [aria-pressed=true] { color:#fff; background:#ffffff20 }
+  .tools > * { width:34px }
+  #standalone { margin-left:8px }
+  main { min-height:0; justify-content:center }
+  iframe { border:0; width:100%; height:100%; background:#fff }
+  .mobile main { padding:15px }
+  .mobile iframe { max-width:390px; max-height:844px; border-radius:24px; outline:5px solid #0d0d0e; box-shadow:0 16px 40px #0005 }
+  @media(max-width:720px){
+    header { padding:7px 10px }
+    strong span,button { display:none }
+    nav a { padding:0 9px;font-size:12px;gap:4px }
+    #standalone { margin:0 }
+  }
+  @media(max-width:435px){ strong {display:none} nav {flex:1;justify-content:space-evenly} }
+  @media(max-width:345px){ nav a {padding-inline:4px} }
+</style>

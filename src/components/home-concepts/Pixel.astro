@@ -1,0 +1,40 @@
+---
+interface Props { name:string; size?:number }
+const {name,size=26}=Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 24 24" shape-rendering="crispEdges" fill="none" aria-hidden="true">
+  {name==='boat' && <>
+    <path fill="#12314e" d="M11 1h2v2h1v2h1v2h1v2h1v2h1v2h1v2h-6v1h9v2h-2v2H4v-2H2v-2h9v-1H3v-2h1v-2h1V9h1V7h1V5h1V3h1v11h2z"/>
+    <path fill="#ff563a" d="M12 3h1v2h1v2h1v2h1v2h1v2h1v1h-6zM4 17h16v1h-2v1H6v-1H4z"/>
+    <path fill="#ffac3e" d="M12 8h1v2h1v2h1v2h-3z"/>
+    <path fill="#fff" d="M8 7v7H5v-2h1v-2h1V7z"/>
+    <path fill="#168ae1" d="M1 20h5v1h4v-1h5v1h5v-1h3v2h-3v1h-5v-1h-5v1H6v-1H1z"/>
+  </>}
+  {name==='book' && <>
+    <path fill="#133658" d="M1 5h2V3h7v1h4V3h7v2h2v15h-9v1h-4v-1H1z"/>
+    <path fill="#45aafa" d="M2 7h20v12H2z"/>
+    <path fill="#fffdf1" d="M4 4h6v1h1v13h-1v-1H4zm9 1h1V4h6v13h-6v1h-1z"/>
+    <path fill="#85add2" d="M5 8h5v1H5zm0 3h5v1H5zm9-3h5v1h-5zm0 3h4v1h-4z"/>
+    <path fill="#fc6c38" d="M15 4h3v8h-1v-1h-1v1h-1z"/>
+  </>}
+  {name==='folder' && <>
+    <path fill="#533311" d="M1 5h1V3h8v1h2v2h9v1h1v12h-1v2H2v-1H1z"/>
+    <path fill="#ee8b2b" d="M2 5h8v1h1v1h10v12H2z"/>
+    <path fill="#fff" d="M4 9h16v9H4z"/>
+    <path fill="#754015" d="M1 11h11V9h11v10h-1v1H2v-1H1z"/>
+    <path fill="#ffd466" d="M2 12h11v-2h9v8h-1v1H2z"/>
+    <path fill="#fff2b2" d="M3 13h8v1H3z"/>
+  </>}
+  {name==='p001' && <>
+    <path fill="#1a3451" d="M11 2h3v3h-1v2h6v1h1v3h2v6h-2v2h-2v1H6v-1H4v-2H2v-6h2V8h1V7h7V5h-1z"/>
+    <path fill="#75cbff" d="M5 9h1V8h12v1h1v9h-2v1H7v-1H5z"/>
+    <path fill="#effaff" d="M6 10h12v7H6z"/>
+    <path fill="#1a3451" d="M8 11h2v4H8zm6 0h2v4h-2z"/>
+    <path fill="#fe753f" d="M12 2h2v2h-2z"/>
+  </>}
+  {name==='p002' && <>
+    <path stroke="#125a46" stroke-width="1.5" d="M3 20h19M4 17v-5h3v5m3 0V9h3v8m3 0V6h3v11"/>
+    <path stroke="#39bf8b" stroke-width="2.6" d="M5.5 17v-5m6 5V9m6 8V6"/>
+    <path fill="#125a46" d="M3 7h3V5h3V3h5v2h-4v2H7v2H3z"/>
+  </>}
+</svg>

@@ -1,0 +1,166 @@
+---
+import { posts, projects } from './catalog';
+import Glyph from './Glyph.astro';
+import Pixel from './Pixel.astro';
+import day from './art/day.webp';
+import night from './art/night.webp';
+import stars from './art/observatory.webp';
+import train from './art/train.webp';
+import plane from './art/plane.webp';
+const artwork: Record<string,string> = { '10000002': stars.src, '10000003': train.src, '10000001':plane.src };
+---
+<div class="coast">
+  <section class="vista">
+    <div class="seaside" aria-hidden="true">
+      <img class="sunshine" src={day.src} width={day.width} height={day.height} fetchpriority="high" alt=""/>
+      <img class="midnight" src={night.src} width={night.width} height={night.height} alt=""/>
+      <span class="lantern"></span>
+      <i></i><i></i><i></i>
+    </div>
+    <div class="wrap hello">
+      <h1>你好，我是 <span>Ethan<svg viewBox="0 0 174 16" aria-hidden="true"><path d="M3 12Q75 -3 170 7Q95 4 37 14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span><svg class="shines" viewBox="0 0 42 46" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#ff8b30" d="M15 4h4v7h4v4h7v4h-7v4h-4v7h-4v-7h-4v-4H4v-4h7v-4h4zm18 22h3v5h5v3h-5v5h-3v-5h-5v-3h5z"/>
+        <path fill="#ffcf43" d="M15 11h4v4h4v4h-4v4h-4v-4h-4v-4h4z"/>
+      </svg></h1>
+      <p>一名 AI Agent 开发工程师。<br/>在这里分享我的项目、技术笔记和思考。</p>
+      <div class="actions">
+        <a href="#notes">阅读文章 <Glyph name="down" size={17}/></a>
+        <a href="#work">看看项目 <Glyph name="arrow" size={17}/></a>
+      </div>
+    </div>
+  </section>
+  <div class="wrap shelves">
+    <section id="notes">
+      <div class="heading">
+        <h2><Pixel name="book"/>最新文章</h2>
+        <a href="/posts/">全部文章 <Glyph name="arrow" size={16}/></a>
+      </div>
+      {posts.map(post => <a class="entry" href={post.href}>
+        <div class="postcard">
+          <img src={artwork[post.id] || stars.src} alt="" width="256" height="128"/>
+        </div>
+        <div>
+          <div class="meta"><time datetime={post.date}>{post.displayDate}</time><i></i>{post.type}<i></i>{post.minutes} 分钟阅读</div>
+          <h3>{post.headline}</h3>
+          <p class="tags">{post.tags.slice(0,3).map(tag => <span>#{tag}</span>)}</p>
+        </div>
+      </a>)}
+    </section>
+    <section id="work">
+      <div class="heading">
+        <h2><Pixel name="folder"/>精选项目</h2>
+        <a href="/projects/">全部项目 <Glyph name="arrow" size={16}/></a>
+      </div>
+      {projects.map(project => <a class="project" href={project.href}>
+        <div class={'badge '+project.id}><Pixel name={project.id==='p003'?'boat':project.id} size={32}/></div>
+        <div><h3>{project.name}</h3><p>{project.caption}</p></div>
+        <Glyph name="diagonal" size={18}/>
+      </a>)}
+      <a href="/about/" class="postscript">更多关于我 <Glyph name="arrow" size={16}/></a>
+    </section>
+  </div>
+</div>
+
+<style is:global>
+  .concept-a .topbar { position:absolute; top:0; width:100% }
+  .concept-a .brand { font-weight:800; letter-spacing:-1.45px }
+  .concept-a .utilities { border-radius:40px; backdrop-filter:blur(12px); background:#dcf1ff38; padding:1px 5px }
+  .concept-a[data-theme=dark] .utilities { background:#09154355 }
+  @media(min-width:721px){
+    .concept-a #primary a[aria-current]::after { content:''; position:absolute; bottom:3px; left:50%; width:20px; height:3px; background:currentColor; border-radius:8px; transform:translateX(-50%) }
+  }
+</style>
+<style>
+  .vista { position:relative; display:grid; height:clamp(515px,40.5vw,770px); align-items:center; isolation:isolate; overflow:hidden; background:#c3e7ff }
+  .seaside { position:absolute; inset:0; z-index:-1; overflow:hidden }
+  .seaside img { width:100%; height:100%; position:absolute; object-fit:fill; transition:opacity .65s ease }
+  .midnight,.lantern { opacity:0 }
+  :global([data-theme=dark]) .vista { background:#020d2c }
+  :global([data-theme=dark]) .seaside .midnight,:global([data-theme=dark]) .lantern { opacity:1 }
+  .lantern { position:absolute; width:7%; aspect-ratio:1; left:77.5%; top:29.4%; transform:translate(-50%,-50%); background:radial-gradient(circle,#ffdd6b99,transparent 65%); animation:beacon 4s ease-in-out infinite; mix-blend-mode:screen }
+  @keyframes beacon { 50% { scale:1.16; filter:brightness(1.4) } }
+  .seaside i { position:absolute; top:89%; left:7%; width:14px; height:14px; background:white; opacity:0; clip-path:polygon(50% 0,61% 40%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 40%); animation:glint 5s ease-in-out infinite }
+  .seaside i:nth-last-child(2) { left:26%; top:84%; animation-delay:-2s }
+  .seaside i:last-child { left:19%; top:94%; animation-delay:-3.4s }
+  @keyframes glint { 0%,28%,100% { opacity:0; transform:scale(.3) } 14% { opacity:.96; transform:scale(1.15) } }
+  .hello { position:relative; top:-6%; padding-top:8px }
+  h1 { display:flex; align-items:center; line-height:1.32; font-size:clamp(49px,4.35vw,74px); font-weight:750; letter-spacing:-.055em; width:fit-content }
+  h1 span { position:relative; font-weight:800; letter-spacing:-.058em; margin-left:.22em; font-size:1.105em }
+  h1 span svg { position:absolute; width:102%; bottom:-.03em; left:0; color:#ffab38 }
+  .shines { align-self:flex-start; margin:.04em 0 0 .09em; width:.61em; height:auto }
+  .hello p { margin-top:clamp(22px,1.8vw,32px); font-size:clamp(17px,1.3vw,21px); line-height:1.93; color:color-mix(in srgb,var(--text) 86%,transparent); font-weight:500; letter-spacing:.015em }
+  .actions { display:flex; gap:14px; margin-top:clamp(24px,2.15vw,38px) }
+  .actions a { display:flex; align-items:center; gap:13px; padding:12px 23px; border:1px solid color-mix(in srgb,var(--text) 26%,transparent); border-radius:10px; font-size:15px; line-height:1.45; font-weight:570; transition:transform .25s,box-shadow .25s }
+  .actions a:first-child { background:var(--text); color:var(--paper); border-color:var(--text); box-shadow:0 5px 10px #11294316 }
+  .actions a:hover { transform:translateY(-3px); box-shadow:0 7px 14px #11294320 }
+  .shelves { margin-top:clamp(46px,4.2vw,76px); display:grid; grid-template-columns:1.8fr 1fr; gap:clamp(54px,6vw,112px) }
+  .shelves section { scroll-margin-top:28px }
+  .heading,.heading a,h2,.entry,.meta,.project,.postscript { display:flex; align-items:center }
+  .heading { justify-content:space-between; padding-bottom:19px; border-bottom:1px solid var(--rule) }
+  h2 { font-size:23px; line-height:1.45; gap:11px; letter-spacing:-.03em; font-weight:720 }
+  .heading a,.postscript { gap:6px; color:var(--mute); font-size:14px; font-weight:500 }
+  .entry { padding:24px 0; gap:24px }
+  .entry + .entry,.project + .project { border-top:1px solid var(--rule) }
+  .postcard { flex:none; width:27%; aspect-ratio:1.63; overflow:hidden; border-radius:10px; background:var(--tint) }
+  .postcard img { width:100%; height:100%; object-fit:cover; transition:transform .4s ease }
+  .entry:hover img { transform:scale(1.065) }
+  .meta,.tags,.project p { font-size:13px; color:var(--mute); line-height:1.6 }
+  .meta { gap:11px; font-size:12.5px }
+  .meta i { width:3px; height:3px; border-radius:50%; background:var(--mute) }
+  h3 { font-size:clamp(17px,1.33vw,21px); line-height:1.55; font-weight:675; letter-spacing:-.022em; transition:color .2s }
+  .entry h3 { margin:6px 0 9px }
+  .tags { display:flex; gap:14px }
+  .project { gap:16px; padding:24px 0 }
+  .project h3 { font-size:18px; font-weight:750 }
+  .project p { margin-top:3px; font-size:14px }
+  .project > :global(svg) { margin-left:auto; color:var(--mute) }
+  .badge { display:grid; place-items:center; width:53px; height:53px; border-radius:13px; background:#e5f4ff; flex:none }
+  .p002 { background:#daf6e8 }
+  .p003 { background:#ffefd6 }
+  .postscript { width:fit-content; margin-top:19px }
+  .shelves a:hover h3,.heading a:hover,.postscript:hover { color:var(--accent) }
+  @media(min-width:1900px) { .seaside { height:40vw; top:auto } }
+  @media(max-width:1200px) {
+    .seaside { left:auto; width:1200px; right:calc(20% - 240px) }
+    .shelves { grid-template-columns:1.65fr 1fr; gap:5vw }
+    .entry { gap:18px }
+  }
+  @media(max-width:960px) {
+    .shelves { grid-template-columns:1fr; gap:42px }
+    .postcard { max-width:174px }
+    .entry h3 { font-size:19px }
+    .vista { height:475px }
+    .seaside { width:1100px; right:calc(19% - 240px) }
+    h1 { font-size:44px }
+    .hello p { font-size:16px }
+  }
+  @media(max-width:720px) {
+    .vista { height:calc(335px + 43vw); display:block }
+    .seaside { bottom:0; top:auto; width:max(100%,780px); height:auto; aspect-ratio:2.46; right:calc(20% - 170px); mask-image:linear-gradient(transparent,#0002 6%,#000c 17%,#000 25%) }
+    .vista::before { content:''; position:absolute; inset:0; background:linear-gradient(#b8e2ff,#e1f4ff); z-index:-2 }
+    :global([data-theme=dark]) .vista::before { background:linear-gradient(#020c30,#05103c) }
+    .hello { top:0; padding-top:100px }
+    h1 { font-size:clamp(32px,8.7vw,47px) }
+    .hello p { margin-top:18px; line-height:1.85; font-size:clamp(14px,3.8vw,17px) }
+    .actions { margin-top:20px; gap:11px }
+    .actions a { gap:8px; padding:10px 17px; font-size:14px; border-radius:8px }
+    .shelves { margin-top:32px; gap:30px }
+    h2 { font-size:20px; gap:8px }
+    .heading { padding-bottom:15px }
+    .heading a { font-size:13px }
+    .entry { gap:14px; padding:18px 0 }
+    .postcard { width:30%; aspect-ratio:1.2; border-radius:7px }
+    .entry h3 { font-size:16px; line-height:1.5; margin:5px 0 0 }
+    .meta { font-size:11px; gap:7px }
+    .tags { display:none }
+    .project { padding:18px 0 }
+    .project h3 { font-size:17px }
+    .project p { font-size:13px }
+  }
+  @media(max-width:540px) {
+    .vista { height:calc(318px + 63vw) }
+    .seaside { width:172%; right:-16.5%; aspect-ratio:2.38 }
+    .hello { padding-top:96px }
+  }
+  @media(max-width:370px) { .meta { font-size:10px; gap:5px } .entry h3 { font-size:15px } }
+</style>

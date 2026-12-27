@@ -1,0 +1,30 @@
+---
+interface Props { id:string }
+const {id} = Astro.props;
+---
+<svg class="model" width="100%" height="100%" viewBox="0 0 360 190" fill="none" stroke="currentColor" stroke-width=".9" stroke-linejoin="round" aria-hidden="true">
+  {id==='p001' && <>
+    <path stroke-dasharray="2 4" d="M102 55v78M258 55v78M180 16v158M138 37v118M222 37v118"/>
+    {[131,95,59].map((y,i) => <g transform={'translate(180 '+y+')'}>
+      <path d="M-78 0 0-38 78 0v6L0 44-78 6Z" fill="var(--tint)"/>
+      <path d="M-78 0 0-38 78 0 0 38zM0 38v6" fill={i===1?'var(--orange)':'var(--tint)'} stroke={i===1?'var(--orange)':'currentColor'}/>
+      {Array.from({length:12},(_,j)=> {
+        const x=72-j*6, y=-(j+1)*38/13;
+        return <path opacity=".55" d={`M${-x} ${y}l78 38M${x} ${y}l-78 38`} />
+      })}
+    </g>)}
+  </>}
+  {id==='p002' && <>
+    {Array.from({length:10},(_,i) => {
+      const h = [22,32,52,61,40,55,74,101,82,67][i];
+      return <g transform={`translate(${103+i*16} ${120+i*3})`} fill={i===7?'var(--orange)':'var(--tint)'} stroke={i===7?'var(--orange)':'currentColor'}>
+        <path d={`M0 0 v-${h}l24 -12 11 5v${h}l-24 12z`}/>
+        <path d={`M0 -${h}l11 5 24 -12M11 5v-${h}`}/>
+        {Array.from({length:6},(_,j) => <path opacity=".6" stroke={i===7?'#1c1616':'currentColor'} d={`M${14+j*3.5} ${3.5-j*1.75}v-${h}`}/>)}
+      </g>
+    })}
+  </>}
+  {id==='p003' && <>
+    {Array.from({length:23},(_,i) => <path stroke={i>17?'var(--orange)':'currentColor'} fill="var(--tint)" transform={`translate(${i*2-22} ${22-i*2})`} d="M102 44h52l26 57 28-57h50l-58 104h-40z"/>)}
+  </>}
+</svg>

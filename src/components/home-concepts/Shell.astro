@@ -1,0 +1,150 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/noto-sans-sc';
+import '@fontsource/ibm-plex-mono/400.css';
+import './shared.css';
+import Glyph from './Glyph.astro';
+import Pixel from './Pixel.astro';
+import { concepts, posts, projects, type Design } from './catalog';
+import { imageVariant } from '../../lib/images';
+
+interface Props { design: Design }
+const { design } = Astro.props;
+const home = '/preview/' + design + '/';
+const nav = [[home, '首页'], ['/posts/', '文章'], ['/projects/', '项目'], ['/about/', '关于']];
+const entries = [
+  ...posts.map(p => ({ ...p, section:'文章', keywords: [p.title, p.headline, ...p.tags, p.summary] })),
+  ...projects.map(p => ({ ...p, section:'项目', keywords: [p.name, p.title, ...p.technologies, p.shortSummary] })),
+];
+---
+<!doctype html>
+<html lang="zh-CN" class={'concept-' + design} data-theme={design === 'b' ? 'dark' : 'light'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" href="/favicon.png" />
+    <title>{concepts[design]} · Ethan / ViBlog</title>
+    <script is:inline>
+      try {
+        const theme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('viblog-preview-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">跳到正文</a>
+    <header class="topbar">
+      <div class="wrap header-content">
+        {design === 'c' && <a href="/about/" class="byline">
+          <img src={imageVariant('/assets/avatars/about-avatar.jpg', 160)} width="43" height="43" alt="" />
+          <span><b>Ethan</b><small>AI Agent 开发工程师</small></span>
+        </a>}
+        <a href={home} class="brand" aria-label="Ethan · ViBlog 首页">
+          {design === 'a' && <><Pixel name="boat" size={39} />ViBlog</>}
+          {design === 'b' && <><svg width="36" height="32" viewBox="0 0 36 32" fill="currentColor" aria-hidden="true"><path d="M9 2h26l-5 7H4zm-3 11h22l-5 7H1zm-1 11h22l-5 7H0z"/></svg>Ethan</>}
+          {design === 'c' && <>ViBlog<span>.</span></>}
+        </a>
+        <nav id="primary" aria-label="主导航">
+          {nav.map(([href, label], i) => <a href={href} aria-current={i === 0 ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <div class="utilities">
+          <button id="open-search" class="icon" title="搜索文章与项目 (Ctrl K)" aria-label="搜索文章与项目"><Glyph name="search" size={21}/></button>
+          <a href="https://github.com/EthanAIDev" target="_blank" rel="noopener noreferrer" class="icon github" aria-label="GitHub" title="GitHub"><Glyph name="github" size={21}/></a>
+          <i class="separator"></i>
+          <button class="icon" id="theme">
+            <span class="to-dark"><Glyph name="moon" size={21}/></span>
+            <span class="to-light"><Glyph name="sun" size={21}/></span>
+          </button>
+          <button id="menu" class="icon" aria-controls="primary" aria-expanded="false" aria-label="导航菜单"><Glyph name="menu"/><Glyph name="close"/></button>
+        </div>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="wrap end">
+      <span>© {new Date().getFullYear()} Ethan</span>
+      <a href="mailto:ethandev@qq.com">ethandev@qq.com <Glyph name="diagonal" size={14}/></a>
+      <a href="#top">回到顶部 <Glyph name="up" size={15}/></a>
+    </footer>
+    <dialog id="finder" aria-label="站内搜索">
+      <div class="query">
+        <Glyph name="search" size={22}/>
+        <input type="search" placeholder="搜索文章与项目" autocomplete="off" aria-label="关键词" autofocus/>
+        <button class="icon" aria-label="关闭搜索"><Glyph name="close"/></button>
+      </div>
+      <div class="hits">
+        {entries.map(item => <a href={item.href} data-terms={item.keywords.join(' ').toLowerCase()}>
+          <small>{item.section}</small><span>{item.title}</span><Glyph name="diagonal" size={16}/>
+        </a>)}
+        <p hidden role="status">没有找到匹配内容，试试其他关键词。</p>
+      </div>
+    </dialog>
+    <script>
+      const root = document.documentElement;
+      const toggle = document.querySelector<HTMLButtonElement>('#theme')!;
+      function label() {
+        toggle.title = root.dataset.theme === 'dark' ? '切换到浅色' : '切换到深色';
+        toggle.setAttribute('aria-label', toggle.title);
+      }
+      label();
+      toggle.onclick = () => {
+        const value = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = value;
+        label();
+        try { localStorage.setItem('viblog-preview-theme', value) } catch {}
+        const url = new URL(location.href);
+        if (url.searchParams.has('theme')) {
+          url.searchParams.set('theme', value);
+          history.replaceState(null, '', url);
+        }
+      };
+      const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+      const header = document.querySelector('.topbar')!;
+      function showMenu(show: boolean) {
+        header.classList.toggle('show-menu', show);
+        menu.setAttribute('aria-expanded', String(show));
+      }
+      menu.onclick = () => showMenu(!header.classList.contains('show-menu'));
+      document.addEventListener('click', e => {
+        if (!header.contains(e.target as Node)) showMenu(false);
+      });
+      const finder = document.querySelector<HTMLDialogElement>('#finder')!;
+      const input = finder.querySelector('input')!;
+      const hits = Array.from(finder.querySelectorAll<HTMLAnchorElement>('a'));
+      const empty = finder.querySelector('p')!;
+      function filter() {
+        const terms = input.value.trim().toLowerCase().split(/\s+/);
+        hits.forEach(a => a.hidden = !terms.every(keyword => a.dataset.terms!.includes(keyword)));
+        empty.hidden = hits.some(a => !a.hidden);
+      }
+      function openSearch() {
+        showMenu(false);
+        input.value = '';
+        filter();
+        finder.showModal();
+        input.focus();
+      }
+      document.querySelector<HTMLButtonElement>('#open-search')!.onclick = openSearch;
+      finder.querySelector('button')!.onclick = () => finder.close();
+      finder.onclick = event => { if (event.target === finder) finder.close() };
+      input.oninput = filter;
+      input.onkeydown = event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          finder.close();
+        }
+        if (event.key === 'Enter') hits.find(a => !a.hidden)?.click();
+      };
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && header.classList.contains('show-menu')) {
+          showMenu(false);
+          menu.focus();
+        }
+        if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
+          event.preventDefault();
+          if (!finder.open) openSearch();
+        }
+      });
+    </script>
+  </body>
+</html>

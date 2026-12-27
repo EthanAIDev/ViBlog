@@ -20,10 +20,26 @@ const avatarFaviconWatcher = {
   },
 };
 
+// Register design review routes only in development so their art, fonts and
+// scripts don't become part of the published site.
+const homeConcepts = {
+  name: 'viblog-home-concepts',
+  hooks: {
+    'astro:config:setup'({ command, injectRoute }) {
+      if (command === 'dev') {
+        injectRoute({
+          pattern: '/preview/[...design]',
+          entrypoint: './src/components/home-concepts/Preview.astro',
+        });
+      }
+    },
+  },
+};
+
 export default defineConfig({
   output: 'static',
   site: site.siteUrl,
-  integrations: [react()],
+  integrations: [react(), homeConcepts],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   server: { host: '127.0.0.1', port: 3000 },
   devToolbar: { enabled: false },

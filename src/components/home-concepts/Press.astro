@@ -1,0 +1,142 @@
+---
+import '@fontsource-variable/noto-serif-sc';
+import '@fontsource/cormorant-garamond/latin-700-italic.css';
+import { posts, projects } from './catalog';
+import Glyph from './Glyph.astro';
+import illustration from './art/press.webp';
+
+const [cover, ...other] = posts;
+---
+<div class="journal wrap">
+  <article class="cover">
+    <a href={cover.href} class="print" tabindex="-1" aria-hidden="true">
+      <img src={illustration.src} alt="" width={illustration.width} height={illustration.height} fetchpriority="high"/>
+    </a>
+    <div class="cover-copy">
+      <div class="label">
+        <b>封面文章</b><i></i><time datetime={cover.date}>{cover.displayDate}</time>
+        <span>·</span>{cover.minutes} 分钟阅读
+      </div>
+      <h1><a href={cover.href}>{cover.id === '10000002'
+        ? <>从 Token 到 Softmax<br/>大模型如何生成文本？</>
+        : cover.headline}</a></h1>
+      <p>{cover.id === '10000002'
+        ? '输入一句话，模型是怎么接着写下去的？跟着一个 Token，走过从向量嵌入、注意力计算到概率分布的五个阶段。'
+        : cover.lead}</p>
+      <a class="read" href={cover.href}>阅读全文 <Glyph name="arrow" size={20}/></a>
+    </div>
+  </article>
+  <div class="columns">
+    <section>
+      <div class="rubric"><h2>更多文章</h2><a href="/posts/">文章归档 <Glyph name="arrow" size={16}/></a></div>
+      {other.map((post,i) => <a href={post.href} class="story">
+        <em>{String(i+2).padStart(2,'0')}</em>
+        <div><h3>{post.headline}</h3><p><time datetime={post.date}>{post.displayDate}</time>　/　{post.type}　/　{post.minutes} 分钟</p></div>
+        <Glyph name="diagonal" size={20}/>
+      </a>)}
+    </section>
+    <section>
+      <div class="rubric"><h2>项目选集</h2><a href="/projects/">全部项目 <Glyph name="arrow" size={16}/></a></div>
+      {projects.map(project => <a class="piece" href={project.href}>
+        <div><h3>{project.name}</h3><p>{project.caption}</p></div>
+        <Glyph name="diagonal" size={18}/>
+      </a>)}
+    </section>
+  </div>
+</div>
+<style is:global>
+  :root.concept-c {
+    --text:#201f1a; --paper:#faf7ee; --secondary:#534e45; --mute:#716b5f;
+    --rule:#ccc7bb; --tint:#f1ecdf; --accent:#ba3620; --ink:#e54024;
+    --serif:'Noto Serif SC Variable',serif;
+    --display:'Cormorant Garamond', Georgia, serif;
+    --width:1160px;
+  }
+  :root.concept-c[data-theme=dark] {
+    --text:#eee9df; --paper:#181815; --secondary:#cac4b6; --mute:#a6a193;
+    --rule:#46443a; --tint:#282723; --accent:#ff795e; --ink:#ff6042;
+  }
+  .concept-c body { background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 175 175' width='175' height='175' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23t)' opacity='.045' d='M0 0h175v175H0z'/%3E%3C/svg%3E") }
+  .concept-c .header-content { height:auto; grid-template-rows:128px 50px }
+  .concept-c .brand { justify-self:center; display:block; font:italic 700 86px/.95 var(--display); letter-spacing:-.085em; padding:0 .14em .16em 0 }
+  .concept-c .brand span { color:var(--ink); margin-left:.025em }
+  .concept-c .byline { display:flex; align-items:center; gap:13px; justify-self:start }
+  .concept-c .byline img { border-radius:100%; border:1px solid var(--text); mix-blend-mode:multiply }
+  .concept-c[data-theme=dark] .byline img { mix-blend-mode:normal; border:none }
+  .concept-c .byline b { display:block; font:bold 18px/1.1 Georgia,serif; margin-bottom:3px }
+  .concept-c .byline small { display:block; color:var(--secondary); font-size:12px }
+  .concept-c #primary { font-family:var(--serif); font-weight:650 }
+  @media(min-width:721px){
+    .concept-c #primary { grid-area:2 / 1 / 3 / -1; height:100%; align-items:center; justify-content:center; gap:58px; border-block:1px solid var(--text) }
+    .concept-c #primary a[aria-current] { color:var(--accent) }
+    .concept-c #primary a[aria-current]::before { content:''; position:absolute; top:calc(50% - 3px); left:-14px; width:6px; height:6px; background:var(--ink); border-radius:50% }
+    .concept-c .utilities { margin-right:-8px }
+  }
+  .concept-c .end { margin-top:55px; border-color:var(--text); font-family:var(--serif) }
+  @media(max-width:960px){
+    .concept-c .header-content { grid-template-rows:108px 46px }
+    .concept-c .brand { font-size:74px }
+  }
+  @media(max-width:720px){
+    .concept-c .header-content { grid-template-rows:76px; border-bottom:1px solid var(--text) }
+    .concept-c .brand { font-size:52px; justify-self:start; padding-bottom:.12em }
+    .concept-c .byline { display:none }
+  }
+</style>
+<style>
+  .journal { font-family:var(--serif) }
+  .cover { display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:5%; padding:clamp(46px,4.4vw,80px) 0; border-bottom:3px double var(--text) }
+  .print { mix-blend-mode:multiply; transition:transform .45s }
+  .print img { width:100%; height:auto; filter:contrast(1.06) saturate(.85) }
+  :global([data-theme=dark]) .print { mix-blend-mode:screen }
+  :global([data-theme=dark]) .print img { filter:grayscale(.08) contrast(1.09) invert(1) hue-rotate(180deg) }
+  .print:hover { transform:translateY(-5px) rotate(-1deg) }
+  .label,.read,.rubric,.rubric a,.story,.piece { display:flex; align-items:center }
+  .label { font:13px 'Manrope Variable','Noto Sans SC Variable',sans-serif; font-weight:500; color:var(--mute); gap:12px }
+  .label b { font-family:var(--serif); color:var(--accent); letter-spacing:.12em; font-size:14px; font-weight:760 }
+  .label i { width:30px; height:1px; background:var(--rule); margin-inline:3px }
+  h1 { margin:25px 0 20px; font-size:clamp(32px,3.2vw,47px); line-height:1.43; font-weight:810; letter-spacing:-.04em }
+  .cover-copy p { max-width:29em; font-size:clamp(15px,1.15vw,17px); line-height:2; color:var(--secondary); text-align:justify; font-weight:500 }
+  .read { font-size:16px; width:fit-content; gap:24px; font-weight:740; color:var(--accent); border-bottom:1.5px solid; padding-bottom:5px; margin-top:30px; transition:gap .25s }
+  .read:hover { gap:36px }
+  .columns { margin-top:36px; display:grid; grid-template-columns:1.65fr 1fr; gap:4% }
+  .columns section + section { border-left:1px solid var(--rule); padding-left:10% }
+  .rubric,.story,.piece { justify-content:space-between }
+  .rubric { padding-bottom:15px; border-bottom:1px solid var(--text) }
+  h2 { display:flex; align-items:center; gap:12px; font-weight:800; font-size:23px; letter-spacing:-.025em }
+  h2:before { content:'✳'; color:var(--ink); font:normal 26px/1 'Noto Sans SC Variable',sans-serif }
+  .rubric a { font-size:13px; color:var(--secondary); gap:8px; font-weight:560 }
+  .story,.piece { padding:24px 0; gap:18px }
+  .story + .story,.piece + .piece { border-top:1px solid var(--rule) }
+  .story div { flex:1 }
+  .story em { color:var(--accent); font:italic 700 33px/1.4 var(--display); align-self:flex-start; min-width:38px; letter-spacing:-.05em }
+  h3 { font-size:clamp(18px,1.46vw,23px); font-weight:700; letter-spacing:-.02em }
+  .story p,.piece p { margin-top:8px; font-size:13px; color:var(--mute); font-family:'Manrope Variable','Noto Sans SC Variable',sans-serif }
+  .piece { padding:18px 0 }
+  .piece h3 { font:bold 21px/1.3 Georgia,serif }
+  .piece p { margin-top:4px }
+  .columns a:hover, h1 a:hover { color:var(--accent) }
+  @media(max-width:960px){
+    .label { gap:8px; font-size:12px }
+    .cover { grid-template-columns:1fr 1.1fr; gap:4%; padding:38px 0 }
+    h1 { margin:16px 0 14px; font-size:3.5vw }
+    .cover-copy p { font-size:14px; line-height:1.9 }
+    .read { margin-top:22px }
+    .columns { grid-template-columns:1.35fr 1fr }
+    .story { gap:10px }
+    .story em { font-size:26px; min-width:30px }
+  }
+  @media(max-width:720px){
+    .cover,.columns { display:block }
+    .cover { padding:30px 0 34px }
+    .print { display:block; max-width:min(88%,385px); margin:0 auto 30px }
+    h1 { font-size:clamp(27px,7.85vw,40px); margin-top:14px }
+    .label { font-size:12px }
+    .label b { font-size:13px }
+    .cover-copy p { font-size:15px; max-width:none }
+    .columns section + section { margin-top:24px; padding:0; border:0 }
+    .columns { margin-top:24px }
+    h2 { font-size:20px }
+    .story { padding:18px 0 }
+  }
+</style>

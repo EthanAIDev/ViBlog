@@ -1,0 +1,16 @@
+---
+import Review from './Review.astro';
+import Shell from './Shell.astro';
+import Coast from './Coast.astro';
+import Field from './Field.astro';
+import Press from './Press.astro';
+import { concepts } from './catalog';
+
+export function getStaticPaths() {
+  return [undefined, ...Object.keys(concepts)].map(design => ({ params: { design } }));
+}
+
+const design = Astro.params.design as keyof typeof concepts | undefined;
+const Home = design && { a: Coast, b: Field, c: Press }[design];
+---
+{Home && design ? <Shell design={design}><Home /></Shell> : <Review />}
