@@ -17,11 +17,22 @@ const previewCaptions: Record<string, string> = {
   p002: '查到价格和日期，也能核对 SQL',
 };
 // A deterministic sky keeps server output stable during navigation.
-let seed = 3327;
+let seed = 3458;
 const sample = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const stars = Array.from({ length: 118 }, () => ({ x: sample() * 100, y: sample() * 100 })).filter(
-  ({ x, y }) => x < 28 || x > 72 || y < 24 || y > 75,
-);
+const layers = [
+  { depth: 'far', count: 88 },
+  { depth: 'middle', count: 60 },
+  { depth: 'near', count: 24 },
+].map(({ depth, count }) => {
+  const stars = Array.from({ length: count }, () => {
+    const x = sample() * 100;
+    const y = sample() * 100;
+    const period = 2.6 + sample() * 4.4;
+    const delay = -sample() * period;
+    return { x, y, period, delay };
+  }).filter(({ x, y }) => x < 28 || x > 72 || y < 24 || y > 75);
+  return { depth, stars };
+});
 const posts = getPosts();
 ---
 
@@ -29,11 +40,14 @@ const posts = getPosts();
   <style slot="head" is:inline set:html={heroCSS}></style>
   <section class="intro" aria-labelledby="greeting">
     <div class="night-sky" aria-hidden="true">
-      {stars.map(({ x, y }, i) => (
-        <i
-          class:list={[i % 9 === 0 && 'spark']}
-          style={`left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--n:${i % 6}`}
-        />
+      {layers.map(({ depth, stars }) => (
+        <div class:list={['star-layer', depth]}>
+          {stars.map(({ x, y, period, delay }) => (
+            <i
+              style={`left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--period:${period.toFixed(2)}s;--delay:${delay.toFixed(2)}s`}
+            />
+          ))}
+        </div>
       ))}
     </div>
     <Desktop posts={posts} />

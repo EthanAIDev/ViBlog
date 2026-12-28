@@ -1,7 +1,12 @@
+.page-home #main {
+  /* Measure the available page width without counting the scrollbar. */
+  container-type: inline-size;
+}
 .intro {
+  --desk-width: 1520px;
   position: relative;
   isolation: isolate;
-  max-width: 1520px;
+  max-width: var(--desk-width);
   margin-inline: auto;
   display: grid;
   place-items: center;
@@ -471,43 +476,106 @@ a.object-note:hover strong {
   display: block;
   position: absolute;
   inset: -12% 0 -5%;
+  /* Extend the sky to both edges, keeping the glows aligned with the desk. */
+  margin-inline: calc(50% - 50cqw);
+  overflow: clip;
+  --desk-span: min(100cqw, var(--desk-width));
+  --warm-x: calc(50% - var(--desk-span) * 0.35);
+  --cool-x: calc(50% + var(--desk-span) * 0.28);
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(ellipse 26% 38% at 15% 24%, #a97c4921, transparent),
-    radial-gradient(ellipse 43% 64% at 78% 55%, #507c9111, transparent);
-  mask-image: linear-gradient(transparent, #000 18% 81%, transparent);
+    radial-gradient(ellipse calc(var(--desk-span) * 0.26) 38% at var(--warm-x) 24%, #a97c4921, transparent),
+    radial-gradient(ellipse calc(var(--desk-span) * 0.43) 64% at var(--cool-x) 55%, #507c9111, transparent);
+  mask-image: linear-gradient(transparent 9%, #000 22% 81%, transparent);
 }
-.night-sky i {
+.star-layer {
   position: absolute;
-  width: 2px;
-  height: 2px;
-  background: #d5e5f9;
-  transform: scale(calc(0.45 + var(--n) * 0.16));
-  border-radius: 100%;
-  opacity: calc(0.18 + 0.076 * var(--n));
-  animation: pulse-star calc(4s + var(--n) * 0.68s) ease-in-out infinite alternate;
-  animation-delay: calc(var(--n) * -1.38s);
+  inset: 0;
+  color: #d4e7ff;
 }
-.night-sky .spark {
-  box-shadow: 0 0 8px 1px #92ceff80;
+.star-layer.far {
+  --size: 1px;
+  --peak: 0.47;
+  --drift: min(0.7vw, 10px);
+  --travel: 19s;
 }
-.spark:before,
-.spark:after {
+.star-layer.middle {
+  --size: 2px;
+  --peak: 0.74;
+  --drift: min(1.4vw, 21px);
+  --travel: 16s;
+}
+.star-layer.near {
+  --size: 3px;
+  --peak: 1;
+  --drift: min(2.3vw, 35px);
+  --travel: 13s;
+}
+.star-layer i {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: calc(var(--peak) * 0.62);
+}
+.star-layer i:nth-child(4n) {
+  color: #ffefd8;
+}
+.star-layer.near i {
+  box-shadow: 0 0 6px 1px #a6d6ff55;
+}
+.star-layer.near i::before {
   content: '';
   position: absolute;
-  background: linear-gradient(transparent, #d0faff, transparent);
-  height: 13px;
-  width: 1px;
-  top: -5.5px;
-  left: 0.5px;
+  inset: -8px;
+  background:
+    radial-gradient(ellipse 50% 4%, currentColor, transparent),
+    radial-gradient(ellipse 4% 50%, currentColor, transparent);
+  opacity: 0.4;
 }
-.spark:after {
-  rotate: 90deg;
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme='dark'] .star-layer {
+    animation: star-drift var(--travel) ease-in-out -5s infinite alternate;
+  }
+  [data-theme='dark'] .star-layer i {
+    animation: twinkle var(--period) ease-in-out var(--delay) infinite;
+  }
+  [data-theme='dark'] .star-layer.near i::before {
+    animation: glint var(--period) ease-in-out var(--delay) infinite;
+  }
 }
-@keyframes pulse-star {
+@keyframes star-drift {
+  from {
+    transform: translate(calc(-1 * var(--drift)), 4px);
+  }
   to {
-    opacity: 0.14;
+    transform: translate(var(--drift), -4px);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: calc(var(--peak) * 0.23);
+    transform: scale(0.7);
+  }
+  45% {
+    opacity: var(--peak);
+    transform: scale(1);
+  }
+}
+@keyframes glint {
+  0%,
+  22%,
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  45% {
+    opacity: 0.86;
+    transform: scale(1);
   }
 }
 [data-theme='dark'] .crt .object-art:after {
