@@ -6,6 +6,26 @@ import ResponsiveImage from '../../components/ResponsiveImage.astro';
 import { desk } from '../../lib/desk';
 import '../../styles/about.css';
 
+const keepsakes = [
+  {
+    object: desk.chip,
+    href: '/articles/10000002/',
+    title: '模型怎么选出下一个词？',
+    note: '我把一次推理拆开，画成了从 Token 到 Softmax 的流程图。',
+  },
+  {
+    object: desk.rover,
+    href: '/articles/10000001/',
+    title: '做 Agent 时，我在读什么？',
+    note: '关于提示词、检索和工具调用，我把常翻的论文和笔记收在一起。',
+  },
+  {
+    object: desk.camera,
+    href: '/projects/p003/#gallery',
+    title: '首页为什么放一台小电脑？',
+    note: '我想让这张桌子有个会回应你的小家伙。这里留着它搬进来前后的样子。',
+  },
+];
 const tools = [
   {
     title: '智能体与知识检索',
@@ -82,20 +102,30 @@ const channels = [
       </div>
     </header>
     <section class="profile-row">
-      <h2>我的工作方式</h2>
+      <h2>我会再追问一句</h2>
       <div class="profile-text">
         <p>
-          做一个工具前，我习惯先写下使用者会问的第一句话。开发{' '}
-          <a href="/projects/p001/">Agentic BI Copilot</a>{' '}
-          时，这句话会被拆成查询、分析、作图几个步骤。每一步都要能回头检查。
+          测试 <a href="/projects/p002/">ChatBI</a>{' '}
+          时，我会先问一只股票上个月的走势。等图画完，再问一句「那换成中芯国际呢？」
         </p>
         <p>
-          然后，尽快做出可以上手的版本。在 <a href="/projects/p002/">ChatBI</a>{' '}
-          里，你可以先问一只股票最近的走势，再接着问另一只，看看它能不能记住刚才的时间范围。
+          这句话里没写「上个月」。如果时间范围悄悄变了，两张图看着再漂亮，也没法放在一起比。所以我把查询语句和日期留在了答案旁边。
         </p>
-        <p>
-          最后把过程写成<a href="/posts/">技术笔记</a>。一段能跑的代码，一张解释清楚的图，往往比结论更有用。
-        </p>
+      </div>
+    </section>
+    <section class="profile-row" id="desk">
+      <h2>桌上的小东西</h2>
+      <div class="desk-notes">
+        {keepsakes.map(({ object, href, title, note }) => (
+          <a href={href}>
+            <img src={object.src} alt="" width="64" height="64" loading="lazy" />
+            <span>
+              <strong>{title}</strong>
+              {note}
+            </span>
+            <Icon name="diagonal" size={19} />
+          </a>
+        ))}
       </div>
     </section>
     <section class="profile-row">

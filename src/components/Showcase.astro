@@ -10,105 +10,195 @@ interface Props {
   compact?: boolean;
 }
 const { project, compact = false } = Astro.props;
-// Recast the two demo screens in the repository at a readable scale.
-// The plot follows the Jan–May section of the original cockpit screenshot.
-const months = ['1 月', '2 月', '3 月', '4 月', '5 月'];
+// The trend follows the Jan–May view in the project's own dashboard.
+const bars = [91, 113, 121, 100, 26];
+const curve = [103, 98, 95, 103, 121];
+const gradient = compact ? 'inkSmall' : 'inkBar';
 ---
 
-<demo-motion class:list={['showcase', compact && 'compact']} data-demo={project.id} aria-hidden="true">
+<demo-motion
+  class:list={['showcase', compact && 'compact']}
+  data-demo={project.id}
+  data-scene="result"
+  aria-hidden="true"
+>
   {project.id === 'p001' ? (
     <span class="screen bi-screen">
       <span class="monitor">
-        <span class="monitor-head">
+        <span class="monitor-title">
           <span class="bi-glyph">
             <i />
             <i />
             <i />
           </span>
-          经营驾驶舱
-          <span class="monitor-mode">月度</span>
-        </span>
-        <span class="monitor-title">
-          经营趋势 <span class="series">营收</span>
+          经营趋势
+          <span class="series">营收</span>
           <span class="series profit">净利润</span>
         </span>
-        <svg class="plot" viewBox="0 0 412 134" preserveAspectRatio="none">
+        <svg class="plot" viewBox="0 0 400 138" preserveAspectRatio="none">
           <defs>
-            <linearGradient id={compact ? 'inkSmall' : 'inkBar'} x2="0" y2="1">
-              <stop offset="0%" stop-color="#b5a6ff" />
-              <stop offset="25%" stop-color="#8569fb" />
-              <stop offset="100%" stop-color="#4522c4" stop-opacity=".08" />
+            <linearGradient id={gradient} x2="0" y2="1">
+              <stop stop-color="#cfc4ff" />
+              <stop offset=".24" stop-color="#967cff" />
+              <stop offset="1" stop-color="#5f3bde" stop-opacity=".24" />
             </linearGradient>
           </defs>
-          {[7, 37, 67, 97, 127].map((y) => (
-            <path d={`M0 ${y}H412`} stroke="#c9c4ff" stroke-width=".7" opacity=".19" stroke-dasharray="3 3" />
+          {[10, 40, 70, 100, 130].map((y) => (
+            <path d={`M0 ${y}H400`} stroke="#c9c4ff" opacity=".23" stroke-dasharray="3 3" />
           ))}
-          {[92, 113, 121, 100, 26].map((height, i) => (
+          {bars.map((h, i) => (
             <rect
               class="column"
               style={`--step:${i}`}
-              x={28 + i * 80}
-              y={128 - height}
-              width="36"
-              height={height}
-              rx="5"
-              fill={compact ? 'url(#inkSmall)' : 'url(#inkBar)'}
+              x={21 + i * 80}
+              y={130 - h}
+              width="38"
+              height={h}
+              rx="4"
+              fill={`url(#${gradient})`}
             />
           ))}
           <path
             class="curve"
-            d="M2 126 C24 126 22 108 46 105 S92 101 126 99 S178 95 206 96 S259 100 286 105 S340 120 366 122"
+            d="M0 123 Q12 105 40 103 T120 98 Q165 94 200 95 T280 103 Q330 117 360 121"
             stroke="#68e2ff"
-            stroke-width="2.6"
+            stroke-width="3"
             fill="none"
             pathLength="1"
           />
-          {[105, 99, 96, 105, 122].map((cy, i) => (
-            <circle cx={46 + 80 * i} cy={cy} r="3" fill="#0c0929" stroke="#94f9ff" stroke-width="2" />
+          {curve.map((cy, i) => (
+            <circle
+              class="dot"
+              cx={40 + 80 * i}
+              cy={cy}
+              r="3.5"
+              fill="#0c0929"
+              stroke="#94f9ff"
+              stroke-width="2"
+            />
           ))}
         </svg>
         <span class="months">
-          {months.map((m) => (
-            <span>{m}</span>
+          {bars.map((_, i) => (
+            <span>{i + 1}月</span>
           ))}
         </span>
       </span>
       <span class="ask">
-        <span>✦</span> 为什么最近利润下降？ <Icon name="arrow" size={16} />
+        <span class="magic">✦</span>
+        <span class="prompt">为什么最近利润下降？</span>
+        <span class="outcome">
+          利润环比 <b>−1.84%</b>
+        </span>
+        <Icon name="arrow" size={16} />
       </span>
+      <span class="process">
+        <span class="run-head">
+          <Icon name="layers" />
+          按区域拆解利润
+        </span>
+        <span class="run-line">
+          <Icon name="check" />
+          对比上期利润
+        </span>
+        <span class="run-line">
+          <Icon name="check" />
+          查询各区域的利润
+        </span>
+        <span class="run-line">
+          <Icon name="check" />
+          找出低利润区域
+        </span>
+      </span>
+      {!compact && (
+        <span class="process records regional">
+          <span class="run-head">
+            <Icon name="layers" />
+            利润偏低的两个区域
+          </span>
+          <span class="regional-row">
+            <span>东北</span>
+            <i></i>
+            <b>23,906</b>
+          </span>
+          <span class="regional-row">
+            <span>西北</span>
+            <i></i>
+            <b>24,936</b>
+          </span>
+        </span>
+      )}
     </span>
   ) : project.id === 'p002' ? (
     <span class="screen chat-screen">
       <span class="poster">
         <span class="chat-brand">
-          <Icon name="motion" /> ChatBI
+          <Icon name="motion" />
+          ChatBI
         </span>
         <strong>
           用一句话
           <br />
           查行情。
         </strong>
-        <small>对话式数据查询</small>
+        <span class="side-caption">对话式数据查询</span>
       </span>
       <span class="conversation">
-        <span class="question">中芯国际的最高收盘价？</span>
+        <span class="question">
+          <span class="prompt">中芯国际最高收盘价？</span>
+        </span>
         <span class="answer">
           <span class="answer-heading">
-            <span class="chat-emblem">
-              <Icon name="motion" size={14} />
-            </span>{' '}
-            ChatBI <small>查询示例</small>
-          </span>
-          <span class="quote-name">
-            中芯国际 <span>688981.SH</span>
+            <span class="online-dot" />
+            中芯国际 <small>688981.SH</small>
           </span>
           <strong>
             140.13 <small>元</small>
           </strong>
           <span class="quote-date">2025-09-30</span>
           <span class="query-check">
-            <Icon name="check" size={16} /> 已完成查询 <span>查看 SQL</span>
+            <Icon name="check" />
+            查询完成 <span>历史样本</span>
           </span>
+        </span>
+        <span class="process">
+          <span class="run-head">
+            <Icon name="layers" />
+            查询收盘价
+          </span>
+          <span class="run-line">
+            <Icon name="check" />
+            匹配 688981.SH
+          </span>
+          <span class="run-line">
+            <Icon name="check" />
+            按收盘价降序排列
+          </span>
+          <span class="run-line">
+            <Icon name="check" />
+            取首行价格和日期
+          </span>
+        </span>
+        {!compact && (
+          <span class="process records quotes">
+            <span class="run-head">
+              <Icon name="layers" />
+              最高价对应的记录
+            </span>
+            <span class="trade-row">
+              <span>trade_date</span>
+              <span>close</span>
+            </span>
+            <span class="trade-row">
+              <b>2025-09-30</b>
+              <b>140.13</b>
+            </span>
+          </span>
+        )}
+        <span class="typing">
+          <i />
+          <i />
+          <i />
         </span>
       </span>
     </span>
@@ -148,7 +238,7 @@ const months = ['1 月', '2 月', '3 月', '4 月', '5 月'];
     isolation: isolate;
     position: relative;
     width: 100%;
-    aspect-ratio: 1.73;
+    aspect-ratio: 1.66;
     overflow: hidden;
     border-radius: inherit;
     line-height: 1.4;
@@ -164,307 +254,334 @@ const months = ['1 月', '2 月', '3 月', '4 月', '5 月'];
   .bi-screen {
     color: #fff;
     background:
-      radial-gradient(ellipse at 88% 100%, #5541b0 0%, transparent 55%),
-      radial-gradient(ellipse at 15% 0%, #39247a, transparent 50%), #09081a;
+      radial-gradient(ellipse 70% 75% at 93% 100%, #503cba, transparent),
+      radial-gradient(ellipse at 10% -5%, #594695, transparent 62%), #0a091d;
   }
   .bi-screen:before,
   .chat-screen:before {
     content: '';
     position: absolute;
     inset: 0;
-    background: repeating-linear-gradient(115deg, #9c9dff0e 0 1px, transparent 1px 20px);
+    background: repeating-linear-gradient(118deg, #b9abff14 0 1px, transparent 1px 4cqw);
     mask-image: linear-gradient(black, transparent);
   }
   .monitor {
-    display: block;
     position: absolute;
-    width: 80%;
-    top: 11%;
-    left: 9%;
-    padding: 3.8cqw 4cqw 4.4cqw;
-    border-radius: 3.3cqw;
-    background: linear-gradient(140deg, #302b4c 0%, #17152e 39%, #101022 90%);
-    transform: perspective(115cqw) rotateX(7deg) rotateY(10deg) rotateZ(-6deg);
+    width: 75%;
+    left: 7%;
+    top: 9%;
+    height: 64%;
+    transform: rotate(-3deg);
+    padding: 3.3cqw 4cqw 2cqw;
+    border-radius: 3cqw;
+    background: linear-gradient(151deg, #343052, #19162f 45%, #0e0c22);
+    border: 1px solid #d5d1ff52;
     box-shadow:
-      inset 0 0 0 0.2cqw #ffffff41,
-      inset 0.18cqw 0.21cqw 0.1cqw #f9f8ff70,
-      0 4cqw 7cqw #050518ab,
-      0 0 7cqw #8972fc32;
+      inset 1px 1px 0 #ffffff35,
+      0 3cqw 6cqw #05001999;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 1.3cqw;
   }
-  .monitor-head,
   .monitor-title,
-  .months,
+  .series,
   .ask,
   .chat-brand,
   .answer-heading,
   .query-check,
-  .editor-bar {
+  .editor-bar,
+  .run-line,
+  .run-head {
     display: flex;
     align-items: center;
   }
-  .monitor-head {
-    gap: 1.5cqw;
-    font-size: 2.6cqw;
-    font-weight: 600;
-    color: #f8f7ff;
+  .monitor-title {
+    font-size: 3.2cqw;
+    gap: 1.4cqw;
+    font-weight: 670;
   }
   .bi-glyph {
     display: flex;
-    gap: 0.45cqw;
-    align-items: end;
     justify-content: center;
-    background: linear-gradient(#a597ff, #6537e5);
-    box-shadow:
-      inset 0 0.18cqw 0.2cqw #ffffff90,
-      0 0.6cqw 2cqw #7746ff50;
-    border-radius: 1.25cqw;
-    width: 5cqw;
-    height: 5cqw;
-    padding-bottom: 1.25cqw;
+    align-items: end;
+    width: 4.5cqw;
+    aspect-ratio: 1;
+    background: linear-gradient(145deg, #b6a9ff, #6038eb);
+    border-radius: 1.1cqw;
+    padding: 0.95cqw;
+    gap: 0.36cqw;
+    box-shadow: 0 0.55cqw 1.6cqw #7157fe66;
   }
   .bi-glyph i {
-    height: 45%;
-    width: 0.48cqw;
-    background: white;
     border-radius: 1cqw;
+    width: 0.5cqw;
+    height: 55%;
+    background: white;
   }
-  .bi-glyph i:nth-child(2) {
-    height: 75%;
+  .bi-glyph i + i {
+    height: 100%;
   }
   .bi-glyph i:last-child {
-    height: 60%;
-  }
-  .monitor-mode {
-    margin-left: auto;
-    font-size: 2cqw;
-    padding: 0.45cqw 1.6cqw;
-    border-radius: 1cqw;
-    background: #ffffff0f;
-    color: #c1bddc;
-  }
-  .monitor-title {
-    font-size: 3.45cqw;
-    font-weight: 620;
-    letter-spacing: -0.035em;
-    margin: 3cqw 0 2cqw;
+    height: 72%;
   }
   .series {
     margin-left: auto;
-    color: #dbd9eb;
-    font-size: 2.2cqw;
-    font-weight: 440;
-    letter-spacing: 0;
+    font-weight: 450;
+    font-size: max(12px, 2.15cqw);
+    color: #e6e2f8;
+    gap: 0.7cqw;
   }
-  .series::before {
+  .series:before {
     content: '';
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: 0.75cqw;
-    width: 1.4cqw;
-    height: 1.4cqw;
+    width: 1.3cqw;
+    aspect-ratio: 1;
     border-radius: 50%;
-    background: #9a84fd;
+    background: #997aff;
   }
   .profit {
-    margin-left: 2.6cqw;
+    margin-left: 0.6cqw;
   }
-  .profit::before {
-    background: #68e2ff;
+  .profit:before {
+    background: #62eaff;
   }
   .plot {
     width: 100%;
-    height: 22cqw;
+    min-height: 0;
+    height: 100%;
     overflow: visible;
-  }
-  .curve {
-    stroke-dasharray: 1;
-    filter: drop-shadow(0 0 3px #54d0ee90);
   }
   .column {
     transform-box: fill-box;
     transform-origin: bottom;
   }
+  .curve {
+    stroke-dasharray: 1;
+    filter: drop-shadow(0 0 4px #62f6fe88);
+  }
   .months {
+    display: flex;
     justify-content: space-around;
-    color: #aaa9c5;
-    font-size: 1.8cqw;
-    margin-top: 1cqw;
+    font-size: max(12px, 2.14cqw);
+    line-height: 1.2;
+    color: #cecce4;
+    white-space: nowrap;
+    font-weight: 480;
   }
   .ask {
-    gap: 1.7cqw;
     position: absolute;
-    bottom: 7%;
     right: 6%;
-    background: linear-gradient(115deg, #3f3468fa, #1d193bfa);
-    color: #faf9ff;
-    padding: 1.9cqw 2cqw 1.9cqw 3cqw;
-    border-radius: 3cqw;
+    bottom: 5%;
+    height: 9.5cqw;
+    gap: 1.65cqw;
+    background: linear-gradient(130deg, #514684, #201a41 77%);
+    font-size: max(13px, 2.95cqw);
+    padding: 0 1.6cqw 0 2.7cqw;
+    font-weight: 540;
+    border-radius: 3.1cqw;
     box-shadow:
-      inset 0 0 0 0.17cqw #ccbcff70,
+      inset 0 0 0 1px #c4baff66,
       0 0.9cqw 4cqw #06061f9c;
-    transform: rotate(1.8deg);
-    font-size: 2.85cqw;
-    font-weight: 500;
+    white-space: nowrap;
   }
-  .ask span {
-    color: #bda1ff;
-    font-size: 3.8cqw;
-    line-height: 1;
+  .magic {
+    color: #dbc9ff;
+    font-size: 4.1cqw;
   }
   .ask :global(svg) {
+    background: #8f71ff;
     border-radius: 50%;
-    background: #9175ff;
-    color: white;
+    width: 5.3cqw;
+    height: 5.3cqw;
     padding: 1cqw;
-    width: 5cqw;
-    height: 5cqw;
+  }
+  .outcome {
+    color: #dad2ff;
+    font-size: max(12px, 2.35cqw);
+    padding-left: 1.9cqw;
+    border-left: 1px solid #ccc1ff50;
+  }
+  .outcome b {
+    color: #fff;
   }
   .chat-screen {
+    --navy: #152d56;
+    color: var(--navy);
     background:
-      radial-gradient(ellipse at 83% 92%, #8cbaf5, transparent 55%),
-      radial-gradient(ellipse at 90% 7%, #bddefe, transparent 51%),
-      linear-gradient(140deg, #f0f7ff, #dcefff 60%, #b5d5fc);
-    color: #102348;
+      radial-gradient(ellipse at 104% 110%, #8ab8fe, transparent 69%),
+      linear-gradient(118deg, #f0f7ff, #cfe6ff 90%);
   }
   .chat-screen:before {
-    background: radial-gradient(#597fbd42 0.085cqw, transparent 0.16cqw) 0 0 / 1.7cqw 1.7cqw;
-    mask-image: linear-gradient(60deg, #1112, #111);
+    background: radial-gradient(#41698e30 0.11cqw, transparent 0.13cqw) 0 0/1.7cqw 1.7cqw;
   }
   .poster {
     position: absolute;
-    left: 7%;
-    top: 15%;
-    height: 72%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2.75cqw;
+    left: 6%;
+    top: 21%;
+    display: grid;
+    gap: 3cqw;
+    letter-spacing: -0.035em;
   }
   .chat-brand {
     font-size: 3.1cqw;
-    font-weight: 750;
-    letter-spacing: -0.045em;
-    gap: 1.1cqw;
+    gap: 1.2cqw;
+    font-weight: 740;
   }
-  .chat-brand :global(svg),
-  .chat-emblem {
+  .chat-brand :global(svg) {
+    background: linear-gradient(145deg, #568fff, #2055da);
     color: white;
-    width: 5.5cqw;
-    height: 5.5cqw;
-    border-radius: 1.6cqw;
-    padding: 1.1cqw;
-    background: linear-gradient(140deg, #699dff, #1246db);
+    padding: 0.85cqw;
+    border-radius: 1.4cqw;
+    width: 5.6cqw;
+    height: 5.6cqw;
     box-shadow:
-      inset 0.1cqw 0.2cqw 0.3cqw #ffffffa0,
-      0 0.55cqw 1cqw #366fdb21;
-    stroke-width: 2.2;
+      inset 1px 1px 0 #fff8,
+      0 0.9cqw 2cqw #2463ff38;
   }
   .poster strong {
-    font-size: 6.2cqw;
-    font-weight: 660;
-    letter-spacing: -0.052em;
-    line-height: 1.22;
+    font-size: 6.1cqw;
+    line-height: 1.18;
+    letter-spacing: -0.055em;
   }
-  .poster small {
-    font-size: 2.34cqw;
-    color: #455e83;
+  .side-caption {
+    font-size: 2.45cqw;
+    color: #375080;
   }
   .conversation {
-    display: flex;
-    flex-direction: column;
-    gap: 1.85cqw;
     position: absolute;
-    top: 50%;
     right: 6%;
+    top: 17.5%;
+    height: 74%;
     width: 49%;
-    transform: translateY(-50%) rotate(2.8deg);
+    transform: rotate(3deg);
+    font-size: max(12px, 2.65cqw);
   }
-  .question {
-    align-self: flex-end;
-    border-radius: 3cqw 3cqw 0.6cqw 3cqw;
-    background: linear-gradient(110deg, #4a89ff, #1748d7);
-    color: #fff;
-    font-size: 2.75cqw;
-    padding: 1.8cqw 2.5cqw;
-    box-shadow:
-      0 0.8cqw 2.3cqw #274ca73d,
-      inset 0 0.1cqw 0.25cqw #fff9;
-  }
-  .answer {
-    align-self: flex-start;
+  .question,
+  .typing {
+    padding: 1.55cqw 2.5cqw;
+    background: linear-gradient(125deg, #4186ff, #1445db);
+    color: white;
+    box-shadow: 0 1cqw 2cqw #1450ad36;
     display: flex;
-    flex-direction: column;
-    width: 87%;
-    border-radius: 0.8cqw 3cqw 3cqw 3cqw;
-    background: linear-gradient(135deg, white, #f1f6ff);
-    padding: 3.3cqw;
+    justify-content: center;
+    width: fit-content;
+    margin-left: auto;
+    border-radius: 2.7cqw 2.7cqw 0.6cqw 2.7cqw;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .answer,
+  .process {
+    position: absolute;
+    background: linear-gradient(126deg, #fff, #ecf4ff);
+    padding: 3cqw 3.7cqw;
+    border-radius: 0.6cqw 3cqw 3cqw;
+    left: 0;
+    top: 10cqw;
+    width: 93%;
     box-shadow:
-      inset 0 0 0 0.2cqw #fff,
-      0 2cqw 5cqw #21468230,
-      0 0.35cqw 0.6cqw #344f8022;
+      0 2cqw 4cqw #19438133,
+      inset 0 0 0 1px #ffffffb3;
   }
   .answer-heading {
-    gap: 1cqw;
-    font-size: 2.45cqw;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-size: 2.88cqw;
+    font-weight: 680;
+    gap: 1.1cqw;
   }
-  .chat-emblem {
-    display: grid;
-    place-items: center;
-    width: 3.5cqw;
-    height: 3.5cqw;
-    border-radius: 0.95cqw;
-    padding: 0;
+  .answer-heading small,
+  .quote-date,
+  .query-check {
+    color: #44587e;
+    font-size: max(12px, 2.22cqw);
+    font-weight: 530;
   }
-  .chat-emblem :global(svg) {
-    width: 2.65cqw;
-    height: 2.65cqw;
-  }
-  .answer-heading small {
-    margin-left: auto;
-    font-size: 1.9cqw;
-    color: #60708b;
-    font-weight: 450;
-  }
-  .quote-name {
-    margin-top: 2.4cqw;
-    font-weight: 600;
-    font-size: 2.55cqw;
-  }
-  .quote-name span,
-  .quote-date {
-    font: 2cqw var(--mono);
-    color: #576e92;
+  .online-dot {
+    width: 1.3cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #2268ff;
+    box-shadow: 0 0 0 0.55cqw #306dff1a;
   }
   .answer strong {
-    font-size: 6.35cqw;
-    letter-spacing: -0.042em;
+    display: block;
+    font-size: 7.4cqw;
     line-height: 1.27;
+    margin: 0.85cqw 0 0;
+    letter-spacing: -0.055em;
+    font-weight: 740;
   }
   .answer strong small {
-    font-size: 2.55cqw;
+    font-size: 0.43em;
+  }
+  .quote-date {
+    display: block;
+    letter-spacing: 0.02em;
+    font-family: var(--mono);
   }
   .query-check {
-    margin-top: 2.1cqw;
-    border-top: 1px solid #e2e9f4;
-    padding-top: 2cqw;
-    color: #586884;
-    gap: 1cqw;
-    font-size: 1.92cqw;
+    gap: 0.9cqw;
+    border-top: 1px solid #365c9320;
+    padding-top: 1.6cqw;
+    margin-top: 2cqw;
+    font-size: max(12px, 2cqw);
   }
   .query-check :global(svg) {
     color: white;
-    background: #169975;
     border-radius: 50%;
-    padding: 0.36cqw;
-    width: 2.5cqw;
-    height: 2.5cqw;
+    background: #198667;
+    width: 2.7cqw;
+    height: 2.7cqw;
+    padding: 0.47cqw;
   }
   .query-check span {
     margin-left: auto;
-    color: #325bb9;
+  }
+  .process {
+    display: none;
+  }
+  .typing {
+    display: none;
+    background: #fff;
+    position: absolute;
+    top: 11cqw;
+    left: 1cqw;
+    gap: 1cqw;
+  }
+  .typing i {
+    width: 1.3cqw;
+    height: 1.3cqw;
+    background: #447eff;
+    border-radius: 50%;
+  }
+  .run-head {
+    gap: 1cqw;
+    font-size: 3cqw;
+    font-weight: 660;
+    margin-bottom: 1.6cqw;
+  }
+  .run-line {
+    gap: 1.4cqw;
+    font-size: max(12px, 2.55cqw);
+    margin-top: 1.3cqw;
+  }
+  .run-head :global(svg),
+  .run-line :global(svg) {
+    width: 3.2cqw;
+    height: 3.2cqw;
+    color: #216aff;
+  }
+  .bi-screen .process {
+    transform: rotate(-3deg);
+    left: 18%;
+    top: 16%;
+    width: 54%;
+    color: white;
+    border: 1px solid #b9b2fc66;
+    border-radius: 2.5cqw;
+    background: linear-gradient(140deg, #383259, #15122e);
+    box-shadow: 0 2cqw 4cqw #0c052582;
+  }
+  .bi-screen .process :global(svg) {
+    color: #68e2ff;
   }
   .site-screen {
     background: linear-gradient(140deg, #fbf3df, #e6cba8);
@@ -555,112 +672,327 @@ const months = ['1 月', '2 月', '3 月', '4 月', '5 月'];
     max-height: 100%;
     object-fit: contain;
   }
-  :global([data-theme='dark']) .chat-screen,
-  :global([data-theme='dark']) .site-screen {
-    filter: brightness(0.8) saturate(0.86);
-  }
-  :global([data-theme='dark']) .bi-screen {
-    filter: brightness(0.94);
-  }
-  @container (max-width:380px) {
-    .monitor-head {
-      font-size: 3.1cqw;
+  /* The narrow layout is typeset separately. No question bubble shares space with the x-axis. */
+  @container (max-width:480px) {
+    .monitor {
+      left: 5%;
+      width: 78%;
+      top: 9%;
+      transform: none;
+      padding: 2.75cqw 3cqw;
     }
-    .monitor-title {
-      font-size: 3.65cqw;
+    .monitor-title,
+    .chat-brand {
+      font-size: max(12px, 3.65cqw);
+    }
+    .months {
+      font-size: 12px;
     }
     .series {
-      font-size: 2.7cqw;
+      font-size: 12px;
     }
     .ask {
-      font-size: 3.35cqw;
-      bottom: 6%;
+      height: 10.6cqw;
+      padding-left: 3cqw;
+      bottom: 4%;
     }
-    .poster small,
-    .query-check {
+    .ask :global(svg) {
+      width: 6.5cqw;
+      height: 6.5cqw;
+    }
+    .query-check,
+    .side-caption,
+    .answer-heading small {
       display: none;
     }
-    .poster strong {
-      font-size: 5.2cqw;
-    }
-    .poster {
-      left: 5%;
-    }
-    .chat-brand {
-      font-size: 3.5cqw;
-    }
-    .conversation {
-      width: 59%;
-      right: 4%;
+    .outcome {
+      font-size: 12px;
     }
     .question {
-      font-size: 3.25cqw;
+      font-size: max(12px, 3.45cqw);
     }
-    .answer-heading {
-      font-size: 3cqw;
+    .conversation {
+      transform: none;
+      width: 55%;
+      right: 4.6%;
+      top: max(47px, 22%);
     }
-    .quote-name {
-      font-size: 3.2cqw;
+    .poster {
+      left: 4.7%;
+      top: 25%;
+      gap: 3.8cqw;
+    }
+    .poster strong {
+      font-size: 5.5cqw;
+    }
+    .answer,
+    .chat-screen .process {
+      top: max(33px, 10.5cqw);
+      padding: 2.2cqw 3.6cqw 2.7cqw;
+    }
+    .answer-heading,
+    .quote-date,
+    .run-head,
+    .run-line {
+      font-size: max(12px, 3.2cqw);
+    }
+    .run-head {
+      margin-bottom: 0.6cqw;
+    }
+    .run-line {
+      margin-top: 0.4cqw;
     }
     .answer strong {
-      font-size: 7.2cqw;
+      font-size: 7cqw;
+      line-height: 1.15;
     }
-    .quote-name span,
-    .quote-date,
-    .answer-heading small {
-      font-size: 2.55cqw;
+    .bi-screen .process {
+      transform: none;
+      width: 63%;
+      left: 12%;
+    }
+    .sheet,
+    .typed,
+    .typed span,
+    .sheet small,
+    .typed small,
+    .editor-bar {
+      font-size: 12px;
+    }
+    .typed strong {
+      font-size: max(13px, 3.35cqw);
+    }
+    .typed {
+      right: 6%;
+      width: 54%;
+      height: auto;
+      min-height: 66%;
+      gap: 1.6cqw;
+    }
+    .sheet {
+      left: 7%;
+      width: 56%;
+      height: auto;
+      min-height: 70%;
+      gap: 1.6cqw;
+    }
+    .sheet small {
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .typed small {
+      line-height: 1.3;
     }
   }
+  @container (max-width:370px) {
+    .outcome {
+      font-size: 0;
+    }
+    .outcome b {
+      font-size: 12px;
+    }
+    .series {
+      display: none;
+    }
+    .bi-screen .monitor {
+      width: 75%;
+    }
+  }
+  @container (max-width:305px) {
+    .conversation {
+      right: 4%;
+      width: 57%;
+    }
+    .poster {
+      top: 26%;
+    }
+    .chat-screen .run-head {
+      display: none;
+    }
+    .bi-screen .process {
+      top: 12%;
+      padding: 2cqw 3cqw;
+    }
+    .ask {
+      font-size: 12px;
+    }
+  }
+  :global([data-theme='dark']) .chat-screen {
+    --navy: #eef6ff;
+    background:
+      radial-gradient(ellipse at right bottom, #1a54aa, transparent 72%),
+      linear-gradient(130deg, #121f39, #243c64);
+  }
+  :global([data-theme='dark']) .side-caption {
+    color: #bed5ff;
+  }
+  :global([data-theme='dark']) .chat-screen:before {
+    opacity: 0.48;
+    filter: invert(1);
+  }
+  :global([data-theme='dark']) .chat-screen :is(.answer, .process) {
+    background: linear-gradient(133deg, #2b466d, #142545 90%);
+    box-shadow:
+      inset 0 0 0 1px #87b2ff66,
+      0 1.4cqw 3cqw #08153060;
+  }
+  :global([data-theme='dark']) .chat-screen :is(.answer-heading small, .quote-date, .query-check) {
+    color: #c1d4f4;
+    border-color: #acc2ff33;
+  }
+  :global([data-theme='dark']) .chat-screen .run-line :global(svg) {
+    color: #97c5ff;
+  }
+  :global([data-theme='dark']) .site-screen {
+    background: linear-gradient(140deg, #665442, #302618);
+  }
+  :global([data-theme='dark']) .typed {
+    background: #d9d2c6;
+  }
+  .regional-row,
+  .trade-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: max(12px, 2.66cqw);
+    padding: 1.25cqw 0;
+    gap: 1.5cqw;
+    white-space: nowrap;
+  }
+  .regional-row b,
+  .trade-row {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .regional-row i {
+    display: block;
+    flex: 1;
+    height: 1.85cqw;
+    border-radius: 1cqw;
+    background: linear-gradient(to right, #7b60ff, #ab95ff 94%, #ffffff25 94%);
+    transform-origin: left;
+  }
+  .regional-row:last-child i {
+    background: linear-gradient(to right, #149fd9, #85eeff 98%, #ffffff25 98%);
+  }
+  .trade-row + .trade-row {
+    border-top: 1px solid #8093c94d;
+    color: #104bc0;
+  }
+  :global([data-theme='dark']) .trade-row + .trade-row {
+    color: #b0dbff;
+  }
+  @container (max-width:380px) {
+    .chat-screen .records {
+      width: 98%;
+      padding-inline: 2.75cqw;
+    }
+  }
+  [data-scene='query'] .process:not(.records),
+  [data-scene='review'] .records {
+    display: block;
+  }
+  [data-scene='input'] .typing {
+    display: flex;
+  }
+  :is([data-scene='query'], [data-scene='review']) .monitor {
+    opacity: 0.44;
+    filter: blur(0.4cqw);
+  }
+  .showcase:not([data-scene='result']) :is(.answer, .outcome) {
+    display: none;
+  }
+  [data-scene='input'] .monitor {
+    opacity: 0.75;
+  }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.showcase.play) .column {
-      animation: grow 0.68s var(--ease) both;
-      animation-delay: calc(var(--step) * 90ms);
+    [data-scene='input'] .prompt {
+      animation: enter-text 1.6s steps(10) both;
     }
-    :global(.showcase.play) .curve {
-      animation: trace 1s 0.26s var(--ease) both;
+    [data-scene='input'] .typing i {
+      animation: thinking 0.64s alternate infinite;
     }
-    :global(.showcase.play) .ask,
-    :global(.showcase.play) .answer,
-    :global(.showcase.play) .typed {
-      animation: reply 0.56s 0.3s var(--spring) both;
+    .typing i:nth-child(2) {
+      animation-delay: 0.17s;
     }
-    :global(.showcase.play) .question {
-      animation: reply 0.4s var(--ease) both;
+    .typing i:last-child {
+      animation-delay: 0.34s;
     }
-    @keyframes grow {
-      from {
-        transform: scaleY(0.03);
-      }
+    [data-scene='review'] .regional-row i {
+      animation: extend 0.82s 0.32s var(--ease) both;
     }
-    @keyframes trace {
-      from {
-        stroke-dashoffset: 1;
-      }
+    [data-scene='review'] .trade-row + .trade-row {
+      animation: reply 0.6s 0.38s var(--ease) both;
     }
-    @keyframes reply {
-      from {
-        opacity: 0;
-        translate: 0 5cqw;
-        scale: 0.94;
-      }
+    [data-scene='review'] .records,
+    [data-scene='query'] .process,
+    .showcase[data-running][data-scene='result'] .answer {
+      animation: reply 0.54s var(--ease) both;
+    }
+    .run-line {
+      animation: reply 0.42s var(--ease) 0.55s both;
+    }
+    .run-line + .run-line {
+      animation-delay: 1.28s;
+    }
+    .run-line + .run-line + .run-line {
+      animation-delay: 2.1s;
+    }
+    [data-running][data-scene='result'] .column {
+      animation: grow 0.75s var(--ease) both;
+      animation-delay: calc(var(--step) * 0.09s);
+    }
+    [data-running][data-scene='result'] .curve {
+      animation: trace 1.15s 0.22s var(--ease) both;
+    }
+    [data-running][data-scene='result'] .dot {
+      animation: fade 0.42s 0.9s both;
+    }
+    [data-running][data-scene='result'] .outcome {
+      animation: reply 0.65s 0.55s both;
+    }
+    [data-frozen] * {
+      animation-play-state: paused !important;
+    }
+  }
+  @keyframes reply {
+    from {
+      opacity: 0;
+      translate: 0 1.6cqw;
+      scale: 0.97;
+    }
+  }
+  @keyframes extend {
+    from {
+      transform: scaleX(0.08);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleY(0.05);
+    }
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes thinking {
+    to {
+      translate: 0 -0.7cqw;
+    }
+  }
+  @keyframes enter-text {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
     }
   }
 </style>
-<script>
-  class DemoMotion extends HTMLElement {
-    private observer?: IntersectionObserver;
-    connectedCallback() {
-      this.observer = new IntersectionObserver(
-        (entries) => {
-          for (const { isIntersecting, target } of entries) target.classList.toggle('play', isIntersecting);
-        },
-        { threshold: 0.3 },
-      );
-      this.observer.observe(this);
-    }
-    disconnectedCallback() {
-      this.observer?.disconnect();
-    }
-  }
-  if (!customElements.get('demo-motion')) customElements.define('demo-motion', DemoMotion);
-</script>

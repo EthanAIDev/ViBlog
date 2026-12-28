@@ -1,12 +1,13 @@
 ---
 import { desk, type ObjectName } from '../lib/desk';
+import Computer from './Computer.astro';
 import Icon from './Icon.astro';
 
 const items: { id: ObjectName; name: string; text: string; href: string }[] = [
   {
     id: 'crt',
     name: '经营驾驶舱',
-    text: '追踪各区域的利润变化。',
+    text: '和我一起看利润变化。',
     href: '/projects/p001/',
   },
   {
@@ -24,19 +25,19 @@ const items: { id: ObjectName; name: string; text: string; href: string }[] = [
   {
     id: 'rover',
     name: '探索车',
-    text: 'AI 开发阅读清单。',
+    text: '我的 AI 书签。',
     href: '/articles/10000001/',
   },
   {
     id: 'chip',
     name: '推理芯片',
-    text: '模型怎样预测下一个词？',
+    text: '一步步看模型怎样选词。',
     href: '/articles/10000002/',
   },
   {
     id: 'camera',
     name: '开发快照',
-    text: '回看本站的历次改版。',
+    text: '我给本站留的改版相册。',
     href: '/projects/p003/#gallery',
   },
 ];
@@ -52,7 +53,13 @@ const items: { id: ObjectName; name: string; text: string; href: string }[] = [
         aria-expanded="false"
         type="button"
       >
-        <img src={desk[id].src} width="160" height="160" alt="" draggable="false" />
+        <span class="object-art">
+          {id === 'crt' ? (
+            <Computer />
+          ) : (
+            <img src={desk[id].src} width="320" height="320" alt="" draggable="false" />
+          )}
+        </span>
         <span class="toy-hint" aria-hidden="true">
           {name}
         </span>
@@ -93,6 +100,15 @@ const items: { id: ObjectName; name: string; text: string; href: string }[] = [
       hero.addEventListener('pointerleave', reset, { signal });
       motion.addEventListener('change', reset, { signal });
 
+      const shortcuts = hero.querySelectorAll<HTMLAnchorElement>('.project-chip');
+      // When switching between Tab and a pointer, only the latest preview is active.
+      for (const shortcut of shortcuts) {
+        const show = () => {
+          for (const other of shortcuts) other.toggleAttribute('data-dismissed', other !== shortcut);
+        };
+        shortcut.addEventListener('pointerenter', show, { signal });
+        shortcut.addEventListener('focus', show, { signal });
+      }
       const toys = [...this.querySelectorAll<HTMLButtonElement>('.toy')];
       const mobile = matchMedia('(max-width: 760px)');
       let active: HTMLButtonElement | undefined;
@@ -191,7 +207,9 @@ const items: { id: ObjectName; name: string; text: string; href: string }[] = [
       document.addEventListener(
         'keydown',
         (e) => {
-          if (e.key === 'Escape' && active) {
+          if (e.key !== 'Escape') return;
+          for (const link of shortcuts) link.setAttribute('data-dismissed', '');
+          if (active) {
             const trigger = active;
             close();
             trigger.focus({ preventScroll: true });

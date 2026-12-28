@@ -1,5 +1,6 @@
 ---
 import type { Project } from '../lib/content';
+import DemoControls from './DemoControls.astro';
 import Icon from './Icon.astro';
 import Showcase from './Showcase.astro';
 import { desk, projectObjects } from '../lib/desk';
@@ -33,4 +34,5 @@ const descriptions: Record<string, string> = {
       </ul>
     )}
   </a>
+  {(project.id === 'p001' || project.id === 'p002') && <DemoControls name={project.name} />}
 </article>

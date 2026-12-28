@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
+import DemoControls from '../../components/DemoControls.astro';
 import Showcase from '../../components/Showcase.astro';
 import GalleryDialog from '../../components/GalleryDialog.astro';
 import ResponsiveImage from '../../components/ResponsiveImage.astro';
@@ -12,29 +13,68 @@ export function getStaticPaths() {
   const projects = getProjects();
   return projects.map((project, i) => ({
     params: { id: project.id },
-    props: { project, next: projects[(i + 1) % projects.length] },
+    props: {
+      project,
+      previous: projects[(i + projects.length - 1) % projects.length],
+      next: projects[(i + 1) % projects.length],
+    },
   }));
 }
-const { project, next } = Astro.props;
+const { project, previous, next } = Astro.props;
 const { href, gallery, links } = project;
 const sections = await Promise.all(
   [
-    ['overview', '项目概述', project.overviewMd],
+    ['features', '完整功能', project.overviewMd],
     ['technology', '技术选型', project.techStackMd],
-    ['implementation', '实现过程', project.implementationMd],
+    ['implementation', '架构与实现', project.implementationMd],
   ]
     .filter(([, , md]) => md)
     .map(async ([id, title, md]) => ({ id, title, html: await renderMarkdown(md, href) })),
 );
+// Keep the original Markdown and its heading anchors. Long engineering notes
+// are individually addressable, including nested subsections and code samples.
+function chapters(html: string) {
+  const groups = html.split(/(?=<h[23] id=")/).filter((part) => part.trim());
+  if (groups.length < 2 || !groups.every((group) => /^<h[23] /.test(group))) return [];
+  return groups.map((group) => {
+    const heading = group.match(/^<h[23] [\s\S]*?<\/h[23]>/)?.[0] || '';
+    return { heading, body: group.slice(heading.length) };
+  });
+}
+const neighbours = [
+  ...(previous.id === next.id ? [] : [{ target: previous, direction: '上一个项目', rel: 'prev' }]),
+  ...(next.id === project.id ? [] : [{ target: next, direction: '下一个项目', rel: 'next' }]),
+];
+const stories: Record<string, { title: string; intro: string; notes: string[] }> = {
+  p001: {
+    title: '哪些区域的利润偏低？',
+    intro:
+      '看到利润下降，下一步该查哪儿？我把驾驶舱里的异常和对话工作台连起来。点开一条预警，沿用同一段时间和筛选条件，就能接着问。',
+    notes: ['先把问题拆成可执行的查询，再按区域比较。', '对照执行记录，东北利润为 23,906，西北为 24,936。'],
+  },
+  p002: {
+    title: '最高价出现在哪一天？',
+    intro:
+      '问最高收盘价时，拿到数字还不够。我把日期和价格放在同一行，旁边保留 SQL。接着换一只股票问，上一轮的时间范围也能沿用。',
+    notes: ['先匹配股票代码，再按收盘价从高到低排序。', '保留最高价那一行的日期，方便回查。'],
+  },
+  p003: {
+    title: '笔记写完，网站自动更新',
+    intro:
+      '文章、图片和项目说明保存在同一个仓库。写完 Markdown 后，目录、公式、搜索索引和截图尺寸都在发布时处理。',
+    notes: ['把电脑做成项目入口，用键盘打开技术笔记。', '用同一份内容生成手机和桌面页面，旧地址继续可用。'],
+  },
+};
+const story = stories[project.id];
 const demo: Record<string, { question: string; result: string; proof: string }> = {
   p001: {
     question: '最近利润为什么下降？',
-    result: '示例中利润比前期少了 1.84%。按区域拆开，东北和西北的利润偏低。',
+    result: '这次查询显示，利润环比下降 1.84%，其中东北和西北的利润偏低。',
     proof: '打开分析记录，能逐步核对原始问题、查询语句和各区域的计算结果。',
   },
   p002: {
     question: '中芯国际的最高收盘价是多少？',
-    result: '截图所用样本中，最高收盘价为 140.13 元，对应 2025 年 9 月 30 日。',
+    result: '样本中的最高收盘价是 140.13 元，出现在 2025 年 9 月 30 日。',
     proof: '回答下方保留查询用的 SQL、日期和价格，方便与原始记录交叉核对。',
   },
 };
@@ -85,22 +125,25 @@ const label = (text: string) => text.replace(/^\d+[\s-]*/, '').replace(/\.(png|w
       </div>
     </header>
     <div class:list={['walkthrough', example && 'with-example']}>
-      <button
-        type="button"
-        class="display-stage case-hero"
-        data-gallery-image={cover}
-        data-caption={hero ? label(hero.caption || hero.alt) : project.title}
-        aria-label="放大项目界面"
-      >
-        <Showcase project={project} />
-        <span class="zoom-icon">
-          <Icon name="zoom" size={19} />
-        </span>
-      </button>
+      <div class="case-stage">
+        <button
+          type="button"
+          class="display-stage case-hero"
+          data-gallery-image={cover}
+          data-caption={hero ? label(hero.caption || hero.alt) : project.title}
+          aria-label="放大项目界面"
+        >
+          <Showcase project={project} />
+          <span class="zoom-icon">
+            <Icon name="zoom" size={19} />
+          </span>
+        </button>
+        {example && <DemoControls name={project.name} />}
+      </div>
       {example && (
         <div class="evidence">
           <div class="example-label">
-            <span></span>查询示例
+            <span></span>项目演示 · 示例数据
           </div>
           <h2>{example.question}</h2>
           <p>{example.result}</p>
@@ -120,6 +163,7 @@ const label = (text: string) => text.replace(/^\d+[\s-]*/, '').replace(/\.(png|w
       <aside class="case-nav">
         <strong>{project.title}</strong>
         <nav aria-label="项目内容" data-outline>
+          <a href="#overview">项目概述</a>
           {sections.map(({ id, title }) => (
             <a href={'#' + id}>{title}</a>
           ))}
@@ -132,26 +176,70 @@ const label = (text: string) => text.replace(/^\d+[\s-]*/, '').replace(/\.(png|w
         </ul>
       </aside>
       <div class="case-content">
-        {project.id === 'p003' && (
-          <p class="version-note">
-            这个项目就是你正在浏览的网站。源代码和改版记录都在 <a href={links.github}>GitHub 仓库 ViBlog</a>。
-          </p>
-        )}
-        {sections.map(({ id, title, html }) => (
-          <section id={id}>
-            <h2>{title}</h2>
-            <div class="prose" set:html={html} />
-          </section>
-        ))}
+        <section id="overview" class="project-story">
+          <h2>{story?.title || project.title}</h2>
+          <p>{story?.intro || project.shortSummary}</p>
+          {story && (
+            <ol>
+              {story.notes.map((note, i) => (
+                <li>
+                  <span>0{i + 1}</span>
+                  {note}
+                </li>
+              ))}
+            </ol>
+          )}
+          {project.id === 'p003' && (
+            <p>
+              本站源码及历次改版保存在 <a href={links.github}>GitHub 仓库 ViBlog</a>。
+            </p>
+          )}
+        </section>
+        <div class="technical">
+          {sections.map(({ id, title, html }) => {
+            const parts = id === 'implementation' ? chapters(html) : [];
+            return (
+              <details id={id}>
+                <summary>
+                  {title}
+                  <Icon name="plus" size={19} />
+                </summary>
+                {parts.length ? (
+                  <div class="chapters">
+                    {parts.map(({ heading, body }) => (
+                      <details>
+                        <summary>
+                          <Fragment set:html={heading} />
+                          <Icon name="plus" size={16} />
+                        </summary>
+                        <div class="prose" set:html={body} />
+                      </details>
+                    ))}
+                  </div>
+                ) : (
+                  <div class="prose" set:html={html} />
+                )}
+              </details>
+            );
+          })}
+        </div>
       </div>
     </div>
     {gallery.length > 0 && (
       <section id="gallery" class="project-gallery">
         <div class="section-head">
           <h2>界面档案</h2>
-          <span>{gallery.length} 张</span>
+          <div class="gallery-steppers">
+            <span>{gallery.length} 张</span>
+            <button type="button" class="icon-button" data-page="-1" aria-label="向前浏览截图" disabled>
+              <Icon name="back" size={17} />
+            </button>
+            <button type="button" class="icon-button" data-page="1" aria-label="向后浏览截图">
+              <Icon name="arrow" size={17} />
+            </button>
+          </div>
         </div>
-        <div class="gallery-grid">
+        <div class="gallery-grid" tabindex="0" role="group" aria-label="界面截图">
           {gallery.map((image, i) => (
             <figure>
               <button
@@ -178,12 +266,28 @@ const label = (text: string) => text.replace(/^\d+[\s-]*/, '').replace(/\.(png|w
         </div>
       </section>
     )}
-    {next.id !== project.id && (
-      <a class="next-project" href={next.href}>
-        <span>下一个项目</span>
-        <h2>{next.name}</h2>
-        <Icon name="diagonal" size={32} />
-      </a>
+    {neighbours.length > 0 && (
+      <nav aria-label="相邻项目" class="case-siblings">
+        {neighbours.map(({ target, direction, rel }) => (
+          <a href={target.href} rel={rel}>
+            <span class="case-thumb">
+              <ResponsiveImage src={target.cover} alt="" sizes="(max-width: 720px) 96px,150px" />
+              <img
+                class="thumb-object"
+                src={desk[projectObjects[target.id] || 'chip'].src}
+                alt=""
+                width="50"
+                height="50"
+              />
+            </span>
+            <span class="sibling-label">
+              {direction}
+              <strong>{target.name}</strong>
+            </span>
+            <Icon name={rel === 'prev' ? 'back' : 'arrow'} size={21} />
+          </a>
+        ))}
+      </nav>
     )}
   </div>
   <GalleryDialog />

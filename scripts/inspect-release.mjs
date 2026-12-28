@@ -124,6 +124,33 @@ await check('project previews link to the matching project and its original gall
   }
 });
 
+await check('demos have static results, accessible playback and links to original images', async () => {
+  for (const id of ['p001', 'p002']) {
+    const detail = await fs.readFile(path.join(directory, 'projects', id, 'index.html'), 'utf8');
+    assert.match(detail, /<demo-motion\b[^>]*data-scene="result"/);
+    assert.match(detail, /<button\b[^>]*data-replay[^>]*aria-label="从头播放演示"/);
+    assert.match(detail, /<button\b[^>]*data-toggle[^>]*aria-label="暂停演示"/);
+    assert.ok(detail.includes(id === 'p001' ? '−1.84%' : '2025-09-30'));
+    assert.ok(detail.includes(id === 'p001' ? '23,906' : 'trade_date'));
+    assert.match(detail, /class="process records /);
+    assert.ok(detail.includes('查看原始界面'));
+  }
+});
+
+await check('case studies keep section anchors, original gallery and adjacent navigation', async () => {
+  for (const { id } of projects) {
+    const detail = await fs.readFile(path.join(directory, 'projects', id, 'index.html'), 'utf8');
+    assert.ok(detail.includes('id="overview"'));
+    if (['p001', 'p002', 'p003'].includes(id)) {
+      for (const key of ['features', 'implementation', 'technology'])
+        assert.ok(detail.includes('<details id="' + key + '"'), id + ' ' + key);
+      assert.ok(detail.includes('class="gallery-grid"'));
+    }
+    if (projects.length > 1) assert.match(detail, /<a [^>]*rel="next"/);
+    if (projects.length > 2) assert.match(detail, /<a [^>]*rel="prev"/);
+  }
+});
+
 await check('static flowcharts include local SVG geometry and a source disclosure', async () => {
   for (const { id } of articles) {
     const md = await fs.readFile(path.join(directory, 'articles', id, 'index.md'), 'utf8');
@@ -171,6 +198,8 @@ await check('home desk has six objects, linked projects and article previews', a
   assert.equal((html.match(/class="toy"/g) || []).length, 6);
   assert.equal((html.match(/class="project-chip"/g) || []).length, Math.min(projects.length, 2));
   assert.equal((html.match(/class="note-link"/g) || []).length, Math.min(articles.length, 5));
+  assert.equal((html.match(/<crt-face\b/g) || []).length, 1);
+  assert.equal((html.match(/class="chip-peek"/g) || []).length, Math.min(projects.length, 2));
   assert.ok(!html.includes('SiliconHero'));
 });
 

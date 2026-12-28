@@ -1,0 +1,207 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+---
+
+<demo-controls role="group" aria-label={name + ' 查询演示'} hidden>
+  <button data-replay type="button" aria-label="从头播放演示" title="从头播放演示">
+    <Icon name="reset" size={16} />
+  </button>
+  <button data-toggle type="button" aria-label="暂停演示" title="暂停演示">
+    <span class="play">
+      <Icon name="play" size={16} />
+    </span>
+    <span class="pause">
+      <Icon name="pause" size={15} />
+    </span>
+  </button>
+</demo-controls>
+
+<style>
+  demo-controls:not([hidden]) {
+    display: flex;
+  }
+  demo-controls {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    z-index: 3;
+    align-items: center;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 40px;
+    position: relative;
+    color: white;
+  }
+  button:before {
+    content: '';
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 1px #ffffff45,
+      0 2px 6px #0f153e13;
+    position: absolute;
+    background: #121735ad;
+    backdrop-filter: blur(10px);
+    transition:
+      transform 0.25s var(--spring),
+      background-color 0.2s;
+  }
+  button :global(svg) {
+    position: relative;
+    stroke-width: 2.45;
+  }
+  button:is(:hover, :focus-visible):before {
+    transform: scale(1.1);
+    background: #11162a;
+  }
+  button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+    border-radius: 50%;
+  }
+  button:active:before {
+    transform: scale(0.9);
+  }
+  [data-paused] .pause,
+  .play {
+    display: none;
+  }
+  [data-paused] .play {
+    display: block;
+  }
+  @container (max-width:540px) {
+    demo-controls {
+      top: 2px;
+      right: 3px;
+    }
+    button:before {
+      width: 27px;
+      height: 27px;
+    }
+  }
+  @media (max-width: 600px) {
+    button {
+      width: 42px;
+      height: 42px;
+    }
+  }
+  @container (max-width:510px) {
+    :global([data-project='p001']) demo-controls {
+      flex-direction: column-reverse;
+    }
+  }
+</style>
+<script>
+  class DemoControls extends HTMLElement {
+    private dispose?: () => void;
+    connectedCallback() {
+      this.dispose?.();
+      const stage = this.parentElement?.querySelector<HTMLElement>('demo-motion');
+      if (!stage) return;
+      const toggle = this.querySelector<HTMLButtonElement>('[data-toggle]')!;
+      const replay = this.querySelector<HTMLButtonElement>('[data-replay]')!;
+      const session = new AbortController();
+      const { signal } = session;
+      const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+      const steps = [
+        { name: 'input', duration: 2700 },
+        { name: 'query', duration: 3350 },
+        { name: 'review', duration: 3400 },
+        { name: 'result', duration: stage.dataset.demo === 'p001' ? 5200 : 6900 },
+      ];
+      const poster = steps.length - 1;
+      let scene = poster,
+        remaining = steps[scene].duration,
+        started = 0,
+        timer = 0;
+      let visible = false,
+        paused = !motion.matches;
+      // Start with an informative poster, even before hydration. Count time only
+      // while the card can actually be seen, preserving partially typed words.
+      const sync = () => {
+        if (timer) {
+          clearTimeout(timer);
+          remaining = Math.max(0, remaining - (performance.now() - started));
+          timer = 0;
+        }
+        this.toggleAttribute('data-paused', paused);
+        const stop = paused || !visible || document.hidden;
+        stage.toggleAttribute('data-frozen', stop);
+        toggle.title = paused ? '播放演示' : '暂停演示';
+        toggle.setAttribute('aria-label', toggle.title);
+        if (stop) return;
+        started = performance.now();
+        timer = window.setTimeout(() => {
+          timer = 0;
+          go((scene + 1) % steps.length);
+        }, remaining);
+      };
+      const go = (next: number) => {
+        clearTimeout(timer);
+        timer = 0;
+        scene = next;
+        remaining = steps[scene].duration;
+        stage.setAttribute('data-running', '');
+        stage.dataset.scene = steps[scene].name;
+        sync();
+      };
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting && entry.intersectionRatio >= 0.28;
+          sync();
+        },
+        { threshold: [0, 0.28] },
+      );
+      observer.observe(stage);
+      toggle.addEventListener(
+        'click',
+        () => {
+          paused = !paused;
+          if (!paused && !stage.hasAttribute('data-running') && !motion.matches) go(0);
+          else sync();
+        },
+        { signal },
+      );
+      replay.addEventListener(
+        'click',
+        () => {
+          paused = false;
+          // Restart the typing animation even on a second click during the first shot.
+          stage.getAnimations({ subtree: true }).forEach((a) => {
+            a.currentTime = 0;
+          });
+          go(0);
+        },
+        { signal },
+      );
+      document.addEventListener('visibilitychange', sync, { signal });
+      motion.addEventListener(
+        'change',
+        () => {
+          paused = !motion.matches;
+          go(poster);
+        },
+        { signal },
+      );
+      this.hidden = false;
+      sync();
+      this.dispose = () => {
+        observer.disconnect();
+        session.abort();
+        clearTimeout(timer);
+      };
+    }
+    disconnectedCallback() {
+      this.dispose?.();
+    }
+  }
+  if (!customElements.get('demo-controls')) customElements.define('demo-controls', DemoControls);
+</script>

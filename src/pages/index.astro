@@ -8,7 +8,7 @@ import NoteList from '../components/NoteList.astro';
 import Desktop from '../components/Desktop.astro';
 import { getPosts, getProjects } from '../lib/content';
 import { desk, projectObjects } from '../lib/desk';
-import '../styles/home.css';
+import heroCSS from '../styles/home.css?inline';
 
 const projects = getProjects().slice(0, 2);
 const previewCaptions: Record<string, string> = {
@@ -16,11 +16,16 @@ const previewCaptions: Record<string, string> = {
   p002: '查到价格和日期，也能核对 SQL',
 };
 // A deterministic sky keeps server output stable during navigation.
-const stars = Array.from({ length: 63 }, (_, i) => ({ x: (i * 271.83) % 99, y: (i * i * 7.537 + 9) % 96 }));
+let seed = 3327;
+const sample = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = Array.from({ length: 118 }, () => ({ x: sample() * 100, y: sample() * 100 })).filter(
+  ({ x, y }) => x < 28 || x > 72 || y < 24 || y > 75,
+);
 const posts = getPosts().slice(0, 5);
 ---
 
 <Layout>
+  <style slot="head" is:inline set:html={heroCSS}></style>
   <section class="intro" aria-labelledby="greeting">
     <div class="night-sky" aria-hidden="true">
       {stars.map(({ x, y }, i) => (
@@ -52,17 +57,21 @@ const posts = getPosts().slice(0, 5);
               {i > 0 && <span>和</span>}
               <span class="chip-wrap">
                 <a href={project.href} class="project-chip">
-                  <img src={desk[projectObjects[project.id] || 'chip'].src} alt="" width="36" height="36" />
-                  {project.name}
-                  <Icon name="diagonal" size={15} />
-                </a>
-                <span class="chip-peek" aria-hidden="true">
-                  <Showcase project={project} compact />
-                  <span>
-                    {previewCaptions[project.id] || project.name}
-                    <Icon name="diagonal" size={16} />
+                  <span class="chip-label">
+                    <img src={desk[projectObjects[project.id] || 'chip'].src} alt="" width="36" height="36" />
+                    {project.name}
+                    <Icon name="diagonal" size={15} />
                   </span>
-                </span>
+                  <span class="chip-peek" aria-hidden="true">
+                    <span class="preview-panel">
+                      <Showcase project={project} compact />
+                      <span class="preview-caption">
+                        {previewCaptions[project.id] || project.name}
+                        <Icon name="diagonal" size={16} />
+                      </span>
+                    </span>
+                  </span>
+                </a>
               </span>
             </>
           ))}

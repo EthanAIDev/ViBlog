@@ -6,6 +6,7 @@ import '@fontsource-variable/manrope';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/global.css';
 import QuickSearch from '../components/QuickSearch.astro';
+import Mark from '../components/Mark.astro';
 import Icon from '../components/Icon.astro';
 import { site, identity } from '../../site.config.mjs';
 import { ClientRouter } from 'astro:transitions';
@@ -56,7 +57,7 @@ const faviconVersion = fs.existsSync(avatarPath)
         } catch {}
         document.documentElement.dataset.theme = theme;
         document.querySelector('meta[name="theme-color"]').content =
-          theme === 'light' ? '#f9f9f7' : '#101114';
+          theme === 'light' ? '#f9f9f7' : '#101113';
       })();
     </script>
     <meta property="og:title" content={title} />
@@ -78,6 +79,7 @@ const faviconVersion = fs.existsSync(avatarPath)
     <link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon.png?v=${faviconVersion}`} />
     <title>{title}</title>
     <ClientRouter fallback="swap" />
+    <slot name="head" />
   </head>
   <body class={`page-${page}`}>
     <a class="skip-link" href="#main">
@@ -86,11 +88,7 @@ const faviconVersion = fs.existsSync(avatarPath)
     <header class="site-header" transition:animate="none">
       <div class="wrap header-inner">
         <a class="brand" href="/" aria-label={identity.name + ' 首页'} data-astro-prefetch="load">
-          <span class="brand-dots" aria-hidden="true">
-            {Array.from({ length: 9 }, () => (
-              <i />
-            ))}
-          </span>
+          <Mark />
           {identity.name}
         </a>
         <nav class="primary-nav" id="main-nav" aria-label="主导航">
@@ -214,8 +212,8 @@ const faviconVersion = fs.existsSync(avatarPath)
         </div>
       )}
       <div class="colophon">
-        <span>
-          © {new Date().getFullYear()} {identity.author}
+        <span class="signoff">
+          <Mark />© {new Date().getFullYear()} {identity.author}
         </span>
         <a
           class="license"

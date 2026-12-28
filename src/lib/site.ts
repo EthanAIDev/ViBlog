@@ -19,7 +19,7 @@ function syncTheme(doc: Document, theme: ThemeMode) {
   }
   doc
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'light' ? '#f9f9f7' : '#101114');
+    ?.setAttribute('content', theme === 'light' ? '#f9f9f7' : '#101113');
 }
 
 function setTheme(theme: ThemeMode) {
@@ -208,6 +208,73 @@ function bindCopy(button: HTMLButtonElement, value: () => string, signal: AbortS
   signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
 }
 
+// Native details preserve keyboard behaviour and still work without JS.
+// For old links inside a section, reveal its ancestors before positioning.
+function initCase(signal: AbortSignal) {
+  const content = document.querySelector('.technical');
+  if (!content) return;
+  const expand = (hash: string) => {
+    let id = hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target || !content.contains(target)) return;
+    let section = target.closest('details');
+    while (section) {
+      section.open = true;
+      section = section.parentElement?.closest('details') ?? null;
+    }
+    return target;
+  };
+  const reveal = () => expand(location.hash)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  reveal();
+  window.addEventListener('hashchange', reveal, { signal });
+  document.querySelectorAll<HTMLAnchorElement>('.case-nav a').forEach((link) =>
+    link.addEventListener(
+      'click',
+      (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented)
+          return;
+        // Expand before the client router measures the anchor. Its pushState
+        // does not dispatch a native hashchange for same-page navigation.
+        expand(link.hash);
+      },
+      { signal },
+    ),
+  );
+  const grid = document.querySelector<HTMLElement>('.gallery-grid');
+  if (!grid) return;
+  const controls = document.querySelectorAll<HTMLButtonElement>('.gallery-steppers button');
+  const sync = () => {
+    const end = grid.scrollWidth - grid.clientWidth;
+    for (const b of controls) {
+      b.hidden = end < 2;
+      b.disabled = b.dataset.page === '-1' ? grid.scrollLeft < 2 : grid.scrollLeft > end - 2;
+    }
+  };
+  for (const b of controls)
+    b.addEventListener(
+      'click',
+      () => {
+        if (grid.children.length < 2) return;
+        const step =
+          grid.children[1].getBoundingClientRect().left - grid.children[0].getBoundingClientRect().left;
+        if (step)
+          grid.scrollBy({
+            left: step * Number(b.dataset.page),
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          });
+      },
+      { signal },
+    );
+  grid.addEventListener('scroll', sync, { signal, passive: true });
+  window.addEventListener('resize', sync, { signal });
+  sync();
+}
+
 function initializePage() {
   if (initializedDocument === document.body) return;
   initializedDocument = document.body;
@@ -217,6 +284,7 @@ function initializePage() {
   initSearch(signal);
   initScroll(signal);
   initGallery(signal);
+  initCase(signal);
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy], [data-copy-url]').forEach((button) => {
     bindCopy(button, () => button.dataset.copy || location.origin + location.pathname, signal);

@@ -1,0 +1,202 @@
+---
+import { desk } from '../lib/desk';
+---
+
+<crt-face aria-hidden="true">
+  <img src={desk.crt.src} alt="" width="320" height="320" draggable="false" />
+  <svg viewBox="0 0 540 540" fill="none">
+    <defs>
+      <radialGradient id="tube">
+        <stop stop-color="#0c252d" />
+        <stop offset="1" stop-color="#0c0f16" />
+      </radialGradient>
+      <pattern id="scan" width="3" height="8" patternUnits="userSpaceOnUse">
+        <path stroke="#96faff" stroke-opacity=".09" stroke-width="2" d="M0 5H3" />
+      </pattern>
+    </defs>
+    <path
+      fill="url(#tube)"
+      d="M227 209 Q229 188 250 187 Q365 143 429 165 Q455 242 427 290 Q385 330 252 336 Q203 318 227 209"
+    />
+    <g transform="matrix(1 -.18 .035 1 343 241)" stroke="currentColor" stroke-linecap="round">
+      <g class="expression">
+        <g class="eyes" stroke-width="27">
+          <path d="M-52 -15v31" />
+          <path d="M52 -15v31" />
+        </g>
+        <path class="smile" d="M-17 30q17 20 34 0" stroke-width="8" />
+      </g>
+      <path class="shut" d="M-71 5q17 12 34 0M29 5q17 12 34 0" stroke-width="11" />
+      <path class="boot" d="M-88 0h176" stroke-width="10" />
+      <path fill="url(#scan)" d="M-107 -64h202v124h-202z" stroke="none" />
+    </g>
+    <path d="M252 183 Q344 149 408 155 L422 167Q357 167 252 193Z" fill="white" opacity=".09" />
+  </svg>
+</crt-face>
+<style>
+  crt-face {
+    display: block;
+    position: relative;
+    color: #62faff;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  img {
+    width: 100%;
+    height: auto;
+  }
+  .expression,
+  .shut,
+  .boot {
+    filter: drop-shadow(0 0 10px currentColor);
+  }
+  .expression {
+    transform: translate(var(--look-x, 0px), var(--look-y, 0px));
+    transition: transform 0.24s ease-out;
+  }
+  .eyes,
+  .smile,
+  .boot {
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .eyes {
+    animation: blink 5.7s 1.3s infinite;
+  }
+  .boot,
+  .shut {
+    opacity: 0;
+  }
+  [data-dozing] .expression,
+  [data-switching] .expression {
+    opacity: 0;
+  }
+  [data-dozing] .shut {
+    opacity: 0.82;
+  }
+  [data-switching] .boot {
+    animation: start 0.48s var(--ease);
+  }
+  :global([data-theme='dark']) crt-face {
+    color: #ffcf81;
+  }
+  :global(.toy[aria-expanded='true']) .eyes {
+    animation: happy 0.45s var(--ease);
+    transform: scaleY(0.74);
+  }
+  :global(.toy[aria-expanded='true']) .smile {
+    transform: scale(1.38);
+  }
+  @keyframes blink {
+    0%,
+    93%,
+    100% {
+      transform: scaleY(1);
+    }
+    96% {
+      transform: scaleY(0.08);
+    }
+  }
+  @keyframes start {
+    0% {
+      opacity: 1;
+      transform: scaleX(0.1);
+    }
+    55% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1, 9);
+    }
+  }
+  @keyframes happy {
+    50% {
+      transform: scaleY(0.05);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eyes,
+    .boot,
+    .expression {
+      animation: none !important;
+      transition: none;
+    }
+  }
+</style>
+<script>
+  class CrtFace extends HTMLElement {
+    private clear?: () => void;
+    connectedCallback() {
+      this.clear?.();
+      const session = new AbortController();
+      const { signal } = session;
+      const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+      const button = this.closest('button')!;
+      const face = this.querySelector<SVGGElement>('.expression')!;
+      let frame = 0,
+        idle = 0,
+        boot = 0;
+      const wake = () => {
+        this.removeAttribute('data-dozing');
+        clearTimeout(idle);
+        if (motion.matches)
+          idle = window.setTimeout(() => {
+            if (button.getAttribute('aria-expanded') !== 'true') this.setAttribute('data-dozing', '');
+          }, 12500);
+      };
+      const follow = (event: PointerEvent) => {
+        if (!motion.matches || frame || document.hidden) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const box = this.getBoundingClientRect();
+          if (box.bottom < 0 || box.top > innerHeight || !box.width) return;
+          wake();
+          const x = (event.clientX - box.left) / box.width - 0.62;
+          const y = (event.clientY - box.top) / box.width - 0.46;
+          const dist = Math.hypot(x, y) + 0.55;
+          face.style.setProperty('--look-x', (26 * x) / dist + 'px');
+          face.style.setProperty('--look-y', (21 * y) / dist + 'px');
+        });
+      };
+      const theme = new MutationObserver(() => {
+        if (!motion.matches) return;
+        wake();
+        this.setAttribute('data-switching', '');
+        clearTimeout(boot);
+        boot = window.setTimeout(() => this.removeAttribute('data-switching'), 450);
+      });
+      theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      document.addEventListener('pointermove', follow, { signal, passive: true });
+      button.addEventListener('focus', wake, { signal });
+      button.addEventListener('click', wake, { signal });
+      button.addEventListener('pointerdown', follow, { signal });
+      motion.addEventListener(
+        'change',
+        () => {
+          face.removeAttribute('style');
+          wake();
+        },
+        { signal },
+      );
+      wake();
+      this.clear = () => {
+        cancelAnimationFrame(frame);
+        clearTimeout(idle);
+        clearTimeout(boot);
+        session.abort();
+        theme.disconnect();
+      };
+    }
+    disconnectedCallback() {
+      this.clear?.();
+    }
+  }
+  if (!customElements.get('crt-face')) customElements.define('crt-face', CrtFace);
+</script>
