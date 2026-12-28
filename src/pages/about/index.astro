@@ -1,5 +1,6 @@
 ---
 import { identity } from '../../../site.config.mjs';
+import Activity from '../../components/Activity.astro';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import ResponsiveImage from '../../components/ResponsiveImage.astro';
@@ -26,23 +27,6 @@ const keepsakes = [
     note: '我想让这张桌子有个会回应你的小家伙。这里留着它搬进来前后的样子。',
   },
 ];
-const tools = [
-  {
-    title: '智能体与知识检索',
-    items: ['Agent 编排', 'Tool Calling', 'Prompt 工程', 'RAG', 'Text-to-SQL', 'Qwen3', 'Chroma'],
-  },
-  { title: '后端与数据', items: ['Python', 'FastAPI', 'Pydantic', 'SQLAlchemy', 'pandas', 'SSE'] },
-  { title: '前端与可视化', items: ['Next.js', 'React', 'TypeScript', 'ECharts', 'Astro'] },
-];
-const history = [
-  ['2026 — 至今', '记录项目与实践', '在这里整理实验记录、项目截图和技术文章，把当时的判断和取舍也写下来。'],
-  [
-    '2024 — 2025',
-    '开发 AI 应用',
-    '围绕检索增强生成、提示词设计和前端交互做原型，让使用者能看到模型的处理过程。',
-  ],
-  ['2022 — 2023', '打磨工程基础', '练习把功能做完整，再用文档和演示说明它的工作方式。'],
-];
 const channels = [
   {
     id: 'official',
@@ -63,7 +47,7 @@ const channels = [
 
 <Layout
   title="关于我"
-  description="我是 Ethan，AI Agent 开发工程师。这里有我的工作方式、常用工具和联系方式。"
+  description="我是 Ethan，做 AI 应用和数据分析。这里有我的项目故事、GitHub 开发足迹、笔记和联系方式。"
   page="about"
 >
   <div class="wrap about">
@@ -80,16 +64,16 @@ const channels = [
       </div>
       <div>
         <p class="signature">
-          Ethan <span> / </span> AI Agent 开发工程师
+          Ethan <span> / </span> AI 应用开发 <span> / </span> <b lang="en">ISTJ</b>
         </p>
         <h1>
-          这个月的利润，
+          这个数字，
           <br />
-          为什么变少了？
+          是怎么算的？
         </h1>
         <p>
-          做 <a href="/projects/p001/">Agentic BI Copilot</a>{' '}
-          时，我常拿这个问题做测试。我希望工具能查到数字，也能让提问的人看懂每一步是怎么算的。
+          你好，我是 Ethan。我做 AI Agent，也写技术笔记。做 <a href="/projects/p001/">Agentic BI Copilot</a>{' '}
+          时，我想让人点开一条利润预警，就能查到哪些地区的利润变了、数字是怎么算出来的。
         </p>
         <div class="actions">
           <a class="button" href="/projects/">
@@ -102,17 +86,21 @@ const channels = [
       </div>
     </header>
     <section class="profile-row">
-      <h2>我会再追问一句</h2>
+      <h2>我在意的细节</h2>
       <div class="profile-text">
         <p>
-          测试 <a href="/projects/p002/">ChatBI</a>{' '}
-          时，我会先问一只股票上个月的走势。等图画完，再问一句「那换成中芯国际呢？」
+          比如，问 <a href="/projects/p002/">ChatBI</a>
+          「贵州茅台上个月走势怎么样？」等图画完，再追问一句「那换成中芯国际呢？」
         </p>
         <p>
-          这句话里没写「上个月」。如果时间范围悄悄变了，两张图看着再漂亮，也没法放在一起比。所以我把查询语句和日期留在了答案旁边。
+          我在意的是第二张图。追问里没有「上个月」这三个字，时间范围要是变了，两张图就没法放在一起比。所以我把日期和查询语句留在答案旁边，方便核对。
+        </p>
+        <p>
+          做这个网站时，首页的图表在电脑上看着挺好，换到手机上，提问框却挡住了三个月的刻度。现在图表和提问框各占一行。这样的小地方，我愿意多改几遍。
         </p>
       </div>
     </section>
+    <Activity />
     <section class="profile-row" id="desk">
       <h2>桌上的小东西</h2>
       <div class="desk-notes">
@@ -127,33 +115,6 @@ const channels = [
           </a>
         ))}
       </div>
-    </section>
-    <section class="profile-row">
-      <h2>常用工具</h2>
-      <div class="tools">
-        {tools.map(({ title, items }) => (
-          <div>
-            <h3>{title}</h3>
-            <ul class="technology-list">
-              {items.map((t) => (
-                <li>{t}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-    <section class="profile-row">
-      <h2>一路走来</h2>
-      <ol class="journey">
-        {history.map(([year, title, text]) => (
-          <li>
-            <span>{year}</span>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </li>
-        ))}
-      </ol>
     </section>
     <section class="profile-row contact" id="contact">
       <h2>联系我</h2>

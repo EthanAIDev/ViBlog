@@ -200,7 +200,23 @@ await check('home desk has six objects, linked projects and article previews', a
   assert.equal((html.match(/class="note-link"/g) || []).length, Math.min(articles.length, 5));
   assert.equal((html.match(/<crt-face\b/g) || []).length, 1);
   assert.equal((html.match(/class="chip-peek"/g) || []).length, Math.min(projects.length, 2));
+  assert.equal((html.match(/class="read-this"/g) || []).length, articles.length);
+  assert.ok(html.includes('id="object-crt"') && html.includes('href="/about/#activity"'));
   assert.ok(!html.includes('SiliconHero'));
+});
+
+await check('about page contains all 365 days from the public activity snapshot', async () => {
+  const snapshot = JSON.parse(await fs.readFile('src/data/github.json', 'utf8'));
+  const about = await fs.readFile(path.join(directory, 'about/index.html'), 'utf8');
+  assert.ok(about.includes('ISTJ') && !about.includes('常用工具'));
+  assert.ok(about.includes('id="activity"') && about.includes('@' + snapshot.account));
+  const days = [...about.matchAll(/data-day="([^"]+)" data-count="(\d+)"/g)];
+  assert.equal(days.length, 365);
+  for (const [i, [, date, count]] of days.entries()) {
+    const expected = new Date(Date.parse(snapshot.through) - (364 - i) * 86400000).toISOString().slice(0, 10);
+    assert.equal(date, expected);
+    assert.equal(Number(count), snapshot.activity[date] ?? 0);
+  }
 });
 
 await check('share image is a real 1200 by 630 JPEG', async () => {

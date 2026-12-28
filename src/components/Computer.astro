@@ -27,10 +27,60 @@ import { desk } from '../lib/desk';
         <path class="smile" d="M-17 30q17 20 34 0" stroke-width="8" />
       </g>
       <path class="shut" d="M-71 5q17 12 34 0M29 5q17 12 34 0" stroke-width="11" />
+      <path
+        class="party"
+        stroke-width="13"
+        stroke-linejoin="round"
+        d="M-70 4l18-22 18 22M34 4l18-22 18 22M-19 25q19 24 38 0"
+      />
+      <path
+        class="pixel-heart"
+        fill="#ff8984"
+        stroke="none"
+        d="M-55-30h10v-10h34v10h22v-10h34v10h10v34h-11v11h-11v11h-11v11h-11v11h-22v-11h-11v-11h-11v-11h-11v-11h-11Z"
+      />
       <path class="boot" d="M-88 0h176" stroke-width="10" />
       <path fill="url(#scan)" d="M-107 -64h202v124h-202z" stroke="none" />
     </g>
     <path d="M252 183 Q344 149 408 155 L422 167Q357 167 252 193Z" fill="white" opacity=".09" />
+    <g
+      transform="translate(407 83) rotate(14)"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="8"
+    >
+      <g class="charm santa">
+        <path fill="#e44940" d="M-105 5Q-75-104-15-92Q54-96 72-22L34-33 53 7Z" />
+        <rect x="-118" y="-10" width="186" height="45" rx="19" fill="#fff9ee" />
+        <circle cx="80" cy="-23" r="22" fill="#fff9ee" />
+      </g>
+      <path
+        class="charm star"
+        fill="#ffce54"
+        stroke="#ffefac"
+        d="m0-75 21 46 49 4-37 34 11 52-44-26-45 26 11-52-37-34 49-4Z"
+      />
+      <g class="charm lantern">
+        <path d="M0-76V84" stroke="#ffbe58" stroke-width="14" />
+        <ellipse rx="66" ry="50" fill="#e0392d" stroke="#ffbb45" />
+        <ellipse rx="32" ry="50" stroke="#ff9664" />
+        <path d="M-23-48H23M-23 48H23" stroke="#ffe187" stroke-width="16" />
+      </g>
+      <path class="charm moon" fill="#ffdc85" d="M20-78a80 80 0 1 0 51 127A72 72 0 0 1 20-78" />
+      <g class="charm pumpkin">
+        <path d="M-4 -33Q-3-61 15-65" stroke="#719840" stroke-width="18" />
+        <path fill="#ff8938" d="M0-44C89-83 106 82 0 49C-106 82-89-83 0-44" />
+        <path d="M-40 0l14-26 16 26ZM40 0l-14-26-16 26ZM-38 10q38 42 76 0l-20 4v7H8v-5Z" fill="#341d27" />
+      </g>
+    </g>
+    <path
+      class="zz"
+      d="M386 103h31l-30 30h32M438 36h49l-50 51h50"
+      stroke="#6983bf"
+      stroke-width="16"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
   </svg>
 </crt-face>
 <style>
@@ -67,6 +117,63 @@ import { desk } from '../lib/desk';
   }
   .eyes {
     animation: blink 5.7s 1.3s infinite;
+  }
+  .party,
+  .pixel-heart,
+  .zz,
+  .charm {
+    display: none;
+  }
+  .party {
+    filter: drop-shadow(0 0 10px currentColor);
+  }
+  .pixel-heart {
+    filter: drop-shadow(0 0 15px #ff6666);
+  }
+  [data-sleepy] .expression {
+    opacity: 0.72;
+  }
+  [data-sleepy] .eyes {
+    scale: 1 0.42;
+  }
+  [data-sleepy] .smile {
+    scale: 0.64 1.22;
+  }
+  [data-festival]:not([data-festival='']) .expression,
+  [data-heart] .expression {
+    display: none;
+  }
+  [data-festival]:not([data-festival=''], [data-heart], [data-dozing], [data-switching]) .party,
+  [data-festival='santa'] .santa,
+  [data-festival='lantern'] .lantern,
+  [data-festival='star'] .star,
+  [data-festival='moon'] .moon,
+  [data-festival='pumpkin'] .pumpkin,
+  [data-heart]:not([data-switching]) .pixel-heart,
+  [data-dozing] .zz {
+    display: block;
+  }
+  .zz {
+    animation: dream 2.4s infinite ease-in-out;
+  }
+  [data-dozing] .charm {
+    display: none;
+  }
+  @keyframes dream {
+    50% {
+      transform: translate(8px, -28px);
+      opacity: 0.5;
+    }
+  }
+  .pixel-heart {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: pulse 0.6s ease-in-out 3;
+  }
+  @keyframes pulse {
+    50% {
+      transform: scale(1.22);
+    }
   }
   .boot,
   .shut {
@@ -122,6 +229,8 @@ import { desk } from '../lib/desk';
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .zz,
+    .pixel-heart,
     .eyes,
     .boot,
     .expression {
@@ -147,9 +256,12 @@ import { desk } from '../lib/desk';
         this.removeAttribute('data-dozing');
         clearTimeout(idle);
         if (motion.matches)
-          idle = window.setTimeout(() => {
-            if (button.getAttribute('aria-expanded') !== 'true') this.setAttribute('data-dozing', '');
-          }, 12500);
+          idle = window.setTimeout(
+            () => {
+              if (button.getAttribute('aria-expanded') !== 'true') this.setAttribute('data-dozing', '');
+            },
+            this.hasAttribute('data-sleepy') ? 7500 : 12500,
+          );
       };
       const follow = (event: PointerEvent) => {
         if (!motion.matches || frame || document.hidden) return;
@@ -172,6 +284,9 @@ import { desk } from '../lib/desk';
         clearTimeout(boot);
         boot = window.setTimeout(() => this.removeAttribute('data-switching'), 450);
       });
+      const state = new MutationObserver(wake);
+      state.observe(button, { attributes: true, attributeFilter: ['aria-expanded'] });
+      state.observe(this, { attributes: true, attributeFilter: ['data-sleepy'] });
       theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       document.addEventListener('pointermove', follow, { signal, passive: true });
       button.addEventListener('focus', wake, { signal });
@@ -192,6 +307,7 @@ import { desk } from '../lib/desk';
         clearTimeout(boot);
         session.abort();
         theme.disconnect();
+        state.disconnect();
       };
     }
     disconnectedCallback() {

@@ -1,0 +1,460 @@
+---
+import { identity } from '../../site.config.mjs';
+import Icon from './Icon.astro';
+import { getPosts, getProjects } from '../lib/content';
+import { totals, recent, contributionGrid, mainLanguages } from '../lib/activity';
+
+const { days, start, labels, sum, through, account } = contributionGrid();
+const projects = getProjects();
+const posts = getPosts();
+const newest = projects.toSorted((a, b) => b.id.localeCompare(a.id, 'en', { numeric: true }))[0];
+const entries = [
+  { value: totals.repos, label: '公开仓库', url: identity.github + '?tab=repositories' },
+  { value: totals.stars, label: 'GitHub Stars', url: identity.github + '?tab=repositories&sort=stargazers' },
+  { value: projects.length, label: '站内项目', url: '/projects/' },
+  { value: posts.length, label: '技术笔记', url: '/posts/' },
+];
+const latest = [
+  ...(newest ? [{ label: '最新项目', title: newest.name, href: newest.href }] : []),
+  ...(posts[0]
+    ? [{ label: '最新笔记', title: posts[0].listTitle || posts[0].title, href: posts[0].href }]
+    : []),
+];
+const levels = [0, 1, 2, 3, 4];
+const cap = Math.max(4, ...days.map((d) => d.count));
+const halves = [
+  { offset: 0, columns: 26 },
+  { offset: 26, columns: 27 },
+];
+---
+
+<section id="activity" class="profile-row">
+  <div class="activity-intro">
+    <h2>开发足迹</h2>
+    <a href={identity.github} rel="noopener noreferrer" target="_blank">
+      @{account} <Icon name="diagonal" size={15} />
+    </a>
+  </div>
+  <div class="activity-body">
+    <div class="numbers">
+      {entries.map(({ value, label, url }) => (
+        <a href={url}>
+          <b>{value.toLocaleString('en-US')}</b>
+          {label}
+        </a>
+      ))}
+    </div>
+    <activity-year>
+      <div class="year-head">
+        <span>
+          过去一年 <b>{sum.toLocaleString('en-US')}</b> 次贡献
+        </span>
+        <span class="legend" aria-hidden="true">
+          少{' '}
+          {levels.map((l) => (
+            <i data-level={l} />
+          ))}{' '}
+          多
+        </span>
+      </div>
+      <div
+        class="calendar"
+        role="slider"
+        tabindex="0"
+        aria-label="按日期查看 GitHub 贡献"
+        aria-valuemin="0"
+        aria-valuemax="364"
+        aria-valuenow="364"
+        aria-valuetext={through + '，' + days[364].count + ' 次贡献'}
+      >
+        {halves.map(({ offset, columns }) => (
+          <div class="half" aria-hidden="true" style={'--cols:' + columns}>
+            {labels
+              .filter((l) => l.col >= offset && l.col < offset + columns)
+              .map((l) => (
+                <span class:list={[l.col === 25 && 'at-break']} style={'grid-column:' + (l.col - offset + 1)}>
+                  {l.month}月
+                </span>
+              ))}
+            {days.slice(Math.max(0, offset * 7 - start), (offset + columns) * 7 - start).map((d, i) => (
+              <i
+                data-day={d.key}
+                data-count={d.count}
+                data-level={Math.ceil((4 * d.count) / cap)}
+                style={
+                  'grid-row:' +
+                  (d.day + 2) +
+                  ';grid-column:' +
+                  (Math.floor((i + (offset ? 0 : start)) / 7) + 1)
+                }
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div class="year-foot">
+        <span data-detail data-default={'截至 ' + through.replaceAll('-', '.')}>
+          {'截至 ' + through.replaceAll('-', '.')}
+        </span>
+        <span>仓库与 Star 不含 Fork</span>
+      </div>
+    </activity-year>
+    {mainLanguages.length > 0 && (
+      <p class="languages">
+        主要语言{' '}
+        {mainLanguages.map(([name, count]) => (
+          <span>
+            {name} <b>{count}</b>
+          </span>
+        ))}
+      </p>
+    )}
+    {recent.length > 0 && (
+      <div class="updates">
+        <h3>最近更新的仓库</h3>
+        {recent.map((repo) => (
+          <a href={identity.github + '/' + repo.name} target="_blank" rel="noopener noreferrer">
+            <strong>{repo.name}</strong>
+            <time datetime={repo.updated!}>{repo.updated!.replaceAll('-', '.')}</time>
+            <Icon name="diagonal" size={16} />
+          </a>
+        ))}
+      </div>
+    )}
+    {latest.length > 0 && (
+      <div class="updates local">
+        {latest.map((entry) => (
+          <a href={entry.href}>
+            <span>{entry.label}</span>
+            <strong>{entry.title}</strong>
+            <Icon name="diagonal" size={16} />
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  class ActivityYear extends HTMLElement {
+    private session?: AbortController;
+    connectedCallback() {
+      this.session?.abort();
+      const { signal } = (this.session = new AbortController());
+      const grid = this.querySelector<HTMLElement>('.calendar')!;
+      const detail = this.querySelector<HTMLElement>('[data-detail]')!;
+      const cells = Array.from(this.querySelectorAll<HTMLElement>('[data-day]'));
+      let index = cells.length - 1;
+      const reset = () => {
+        cells[index].removeAttribute('data-selected');
+        detail.textContent = detail.dataset.default!;
+      };
+      const select = (at: number) => {
+        if (at < 0) return;
+        cells[index].removeAttribute('data-selected');
+        index = Math.min(at, cells.length - 1);
+        const cell = cells[index];
+        cell.setAttribute('data-selected', '');
+        const label = cell.dataset.day!.replaceAll('-', '.') + ' · ' + cell.dataset.count + ' 次贡献';
+        detail.textContent = label;
+        grid.setAttribute('aria-valuenow', String(index));
+        grid.setAttribute('aria-valuetext', label);
+      };
+      const point = (event: PointerEvent) => {
+        // Touch input has implicit pointer capture. Hit-test while sliding between dates.
+        if (event.type === 'pointermove' && event.pointerType !== 'touch') return;
+        const cell = document
+          .elementFromPoint(event.clientX, event.clientY)
+          ?.closest<HTMLElement>('[data-day]');
+        if (cell && (cell !== cells[index] || !cell.hasAttribute('data-selected')))
+          select(cells.indexOf(cell));
+      };
+      grid.addEventListener('pointerover', point, { signal });
+      grid.addEventListener('pointerdown', point, { signal });
+      grid.addEventListener('pointermove', point, { signal });
+      grid.addEventListener(
+        'pointerleave',
+        (event) => {
+          if (event.pointerType === 'mouse' && !grid.matches(':focus-visible')) reset();
+        },
+        { signal },
+      );
+      grid.addEventListener('focus', () => select(index), { signal });
+      grid.addEventListener('blur', reset, { signal });
+      grid.addEventListener(
+        'keydown',
+        (event) => {
+          const positions: Record<string, number> = {
+            ArrowUp: index + 1,
+            ArrowDown: index - 1,
+            ArrowLeft: index - 1,
+            ArrowRight: index + 1,
+            PageUp: index + 7,
+            PageDown: index - 7,
+            Home: 0,
+            End: cells.length - 1,
+          };
+          if (!Object.hasOwn(positions, event.key)) return;
+          event.preventDefault();
+          select(Math.max(0, positions[event.key]));
+        },
+        { signal },
+      );
+    }
+    disconnectedCallback() {
+      this.session?.abort();
+    }
+  }
+  if (!customElements.get('activity-year')) customElements.define('activity-year', ActivityYear);
+</script>
+<style>
+  .activity-intro a,
+  .updates a,
+  .year-head,
+  .year-foot,
+  .legend,
+  .languages {
+    display: flex;
+    align-items: center;
+  }
+  .activity-intro a {
+    margin-top: 10px;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 14px;
+    width: fit-content;
+  }
+  .activity-intro a:hover,
+  .updates a:hover,
+  .updates a:hover strong,
+  .numbers a:hover b {
+    color: var(--blue);
+  }
+  .activity-body {
+    min-width: 0;
+  }
+  .numbers {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .numbers b {
+    display: block;
+    font-size: clamp(27px, 2.7vw, 37px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-weight: 620;
+    color: var(--ink);
+    margin-bottom: 9px;
+    font-variant-numeric: tabular-nums;
+  }
+  activity-year {
+    display: block;
+    margin-top: 35px;
+    --gap-unit: 2.5px;
+    --low: color-mix(in srgb, var(--muted) 12%, var(--paper));
+  }
+  .year-head,
+  .year-foot {
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .year-head {
+    font-size: 15px;
+  }
+  .legend,
+  .year-foot {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend {
+    gap: 3px;
+  }
+  .legend i {
+    width: 10px;
+  }
+  .legend i:first-child {
+    margin-left: 4px;
+  }
+  .legend i:last-child {
+    margin-right: 4px;
+  }
+  i {
+    display: block;
+    border-radius: 2px;
+    aspect-ratio: 1;
+    background: var(--low);
+  }
+  i[data-level='1'] {
+    background: color-mix(in srgb, var(--blue) 36%, var(--paper));
+  }
+  i[data-level='2'] {
+    background: color-mix(in srgb, var(--blue) 55%, var(--paper));
+  }
+  i[data-level='3'] {
+    background: color-mix(in srgb, var(--blue) 76%, var(--paper));
+  }
+  i[data-level='4'] {
+    background: var(--blue);
+  }
+  .calendar {
+    display: grid;
+    grid-template-columns: 26fr 27fr;
+    gap: var(--gap-unit);
+    margin: 17px 0 12px;
+    cursor: crosshair;
+    touch-action: pan-y pinch-zoom;
+    outline-offset: 6px;
+  }
+  .half {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-template-rows: 23px repeat(7, auto);
+    gap: var(--gap-unit);
+  }
+  .half span {
+    grid-row: 1;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .half i[data-selected] {
+    outline: 1.6px solid var(--ink);
+    outline-offset: 1px;
+  }
+  .languages {
+    margin-top: 22px;
+    gap: 9px 20px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .languages span {
+    font-weight: 590;
+    color: var(--ink);
+  }
+  .languages b {
+    font: 12px var(--mono);
+    color: var(--muted);
+    margin-left: 2px;
+  }
+  .updates {
+    margin-top: 38px;
+  }
+  .updates h3 {
+    margin-bottom: 12px;
+  }
+  .updates a {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    gap: 14px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .updates strong {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 570;
+    margin-right: auto;
+    overflow-wrap: anywhere;
+  }
+  .updates time {
+    font: 13px var(--mono);
+  }
+  .local a {
+    padding: 7px 0;
+    border: 0;
+  }
+  .local a span {
+    flex: none;
+  }
+  @media (max-width: 900px) {
+    .activity-intro a {
+      font-size: 13px;
+    }
+    .languages {
+      gap: 7px 15px;
+    }
+    .numbers {
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 760px) {
+    .activity-intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 24px;
+    }
+    .activity-intro h2,
+    .activity-intro a {
+      margin: 0;
+    }
+    .calendar {
+      grid-template-columns: 1fr;
+      row-gap: 8px;
+    }
+    .half:last-child {
+      padding-right: 0;
+    }
+    .half:first-child {
+      padding-right: calc((100% + var(--gap-unit)) / 27);
+    }
+    .numbers {
+      font-size: 12px;
+    }
+    .numbers b {
+      font-size: 26px;
+    }
+    .updates {
+      margin-top: 26px;
+    }
+    .updates a {
+      gap: 10px;
+    }
+    .updates strong {
+      font-size: 15px;
+    }
+    .updates time {
+      font-size: 12px;
+    }
+    .languages {
+      font-size: 13px;
+      gap: 7px 12px;
+    }
+    .year-head {
+      font-size: 14px;
+    }
+  }
+  @media (min-width: 521px) and (max-width: 760px) {
+    .calendar {
+      grid-template-columns: 26fr 27fr;
+    }
+    .half:first-child {
+      padding-right: 0;
+    }
+  }
+  @media (max-width: 520px) {
+    .at-break {
+      justify-self: end;
+    }
+  }
+  @media (max-width: 370px) {
+    .year-foot {
+      font-size: 11px;
+    }
+    .languages {
+      gap: 6px 8px;
+    }
+    .updates a {
+      gap: 7px;
+    }
+    .updates strong {
+      font-size: 14px;
+    }
+  }
+</style>

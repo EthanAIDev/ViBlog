@@ -1,13 +1,18 @@
 ---
 import { desk, type ObjectName } from '../lib/desk';
+import type { Post } from '../lib/content';
 import Computer from './Computer.astro';
 import Icon from './Icon.astro';
 
-const items: { id: ObjectName; name: string; text: string; href: string }[] = [
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+
+const items: { id: ObjectName; name: string; text?: string; href: string }[] = [
   {
     id: 'crt',
-    name: '经营驾驶舱',
-    text: '和我一起看利润变化。',
+    name: '桌面小电脑',
     href: '/projects/p001/',
   },
   {
@@ -64,17 +69,44 @@ const items: { id: ObjectName; name: string; text: string; href: string }[] = [
           {name}
         </span>
       </button>
-      <a class="object-note" id={`object-${id}`} href={href} hidden>
-        <strong>
-          {name} <Icon name="diagonal" size={15} />
-        </strong>
-        <span>{text}</span>
-      </a>
+      {id === 'crt' ? (
+        <div class="object-note companion-note" id="object-crt" hidden>
+          <div aria-live="polite" aria-atomic="true">
+            <strong data-welcome>你好！</strong>
+            <span data-saying>要一起看看这张桌子吗？</span>
+            {posts.map((post) => (
+              <a class="read-this" href={post.href} hidden>
+                {post.listTitle || post.title}
+                <Icon name="diagonal" size={14} />
+              </a>
+            ))}
+          </div>
+          <div class="companion-actions">
+            <a href={href}>
+              经营驾驶舱 <Icon name="diagonal" size={14} />
+            </a>
+            {posts.length > 0 && (
+              <button type="button" data-pick>
+                抽篇笔记
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <a class="object-note" id={`object-${id}`} href={href} hidden>
+          <strong>
+            {name} <Icon name="diagonal" size={15} />
+          </strong>
+          <span>{text}</span>
+        </a>
+      )}
     </div>
   ))}
 </object-desk>
 
 <script>
+  import { visitMoment, nextNote } from '../lib/companion.mjs';
+
   class ObjectDesk extends HTMLElement {
     private scope?: AbortController;
 
@@ -190,6 +222,83 @@ const items: { id: ObjectName; name: string; text: string; href: string }[] = [
         this.setAttribute('overflowing', '');
         this.style.setProperty('--reveal', h + 16 + 'px');
       };
+
+      const computer = this.querySelector<HTMLButtonElement>('.crt .toy')!;
+      const face = computer.querySelector<HTMLElement>('crt-face')!;
+      const note = this.querySelector<HTMLElement>('#object-crt')!;
+      const pick = note.querySelector<HTMLButtonElement>('[data-pick]');
+      const recommendations = [...note.querySelectorAll<HTMLAnchorElement>('.read-this')];
+      const welcome = note.querySelector<HTMLElement>('[data-welcome]')!;
+      const saying = note.querySelector<HTMLElement>('[data-saying]')!;
+      const greeting = hero.querySelector<HTMLElement>('[data-greeting]')!;
+      let selected = -1,
+        opens = 0,
+        hearts = 0,
+        firstTap = 0,
+        taps = 0;
+      let now: ReturnType<typeof visitMoment>;
+      const updateClock = () => {
+        now = visitMoment(new Date());
+        greeting.textContent = now.salute;
+        face.toggleAttribute('data-sleepy', now.sleepy);
+        face.dataset.festival = now.decoration;
+      };
+      updateClock();
+      const minute = window.setInterval(() => {
+        if (!document.hidden) updateClock();
+      }, 60000);
+      document.addEventListener(
+        'visibilitychange',
+        () => {
+          if (!document.hidden) updateClock();
+        },
+        { signal },
+      );
+      signal.addEventListener(
+        'abort',
+        () => {
+          clearInterval(minute);
+          clearTimeout(hearts);
+        },
+        { once: true },
+      );
+      const speak = (recommend: boolean, secret = false) => {
+        const suggest = recommend && recommendations.length > 0 && !secret;
+        if (suggest) selected = nextNote(recommendations.length, selected);
+        recommendations.forEach((link, i) => (link.hidden = !suggest || selected !== i));
+        welcome.textContent = secret ? '三下，收到！' : suggest ? '翻到这一篇' : now.title;
+        saying.hidden = suggest;
+        saying.textContent = secret ? '送你一颗像素心。谢谢你来看我。' : now.body;
+        if (pick) {
+          pick.hidden = suggest && recommendations.length < 2;
+          pick.textContent = suggest ? '换一篇' : '抽篇笔记';
+        }
+        if (secret) {
+          clearTimeout(hearts);
+          face.setAttribute('data-heart', '');
+          hearts = window.setTimeout(() => face.removeAttribute('data-heart'), 3200);
+        }
+      };
+      pick?.addEventListener(
+        'click',
+        () => {
+          speak(true);
+          place();
+        },
+        { signal },
+      );
+      const tripleTap = () => {
+        const tick = performance.now();
+        if (!taps || tick - firstTap > 1300) {
+          taps = 0;
+          firstTap = tick;
+        }
+        taps += 1;
+        if (taps !== 3) return false;
+        taps = 0;
+        return true;
+      };
+
       document.addEventListener(
         'click',
         (e) => {
@@ -262,17 +371,23 @@ const items: { id: ObjectName; name: string; text: string; href: string }[] = [
             const moved = dragged && event.detail;
             dragged = false;
             if (moved) return;
+            const secret = toy === computer && tripleTap();
             const opened = active === toy;
             close();
-            if (opened) return;
+            if (opened && !secret) return;
             active = toy;
             this.setAttribute('expanded', '');
             reset();
-            const note = toy.nextElementSibling as HTMLAnchorElement;
-            note.hidden = false;
+            const panel = toy.nextElementSibling as HTMLElement;
+            panel.hidden = false;
+            if (toy === computer) {
+              updateClock();
+              opens++;
+              speak(opens % 3 === 0, secret);
+            }
             toy.setAttribute('aria-expanded', 'true');
             place();
-            if (!event.detail) note.focus({ preventScroll: true });
+            if (!event.detail && toy !== computer) panel.focus({ preventScroll: true });
           },
           { signal },
         );

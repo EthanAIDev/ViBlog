@@ -6,6 +6,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import Showcase from '../components/Showcase.astro';
 import NoteList from '../components/NoteList.astro';
 import Desktop from '../components/Desktop.astro';
+import { totals } from '../lib/activity';
 import { getPosts, getProjects } from '../lib/content';
 import { desk, projectObjects } from '../lib/desk';
 import heroCSS from '../styles/home.css?inline';
@@ -21,7 +22,7 @@ const sample = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const stars = Array.from({ length: 118 }, () => ({ x: sample() * 100, y: sample() * 100 })).filter(
   ({ x, y }) => x < 28 || x > 72 || y < 24 || y > 75,
 );
-const posts = getPosts().slice(0, 5);
+const posts = getPosts();
 ---
 
 <Layout>
@@ -35,10 +36,10 @@ const posts = getPosts().slice(0, 5);
         />
       ))}
     </div>
-    <Desktop />
+    <Desktop posts={posts} />
     <div class="intro-copy">
       <p class="greeting">
-        你好，我是
+        <span data-greeting>你好</span>，我是
         <a class="portrait" href="/about/" aria-label="了解 Ethan">
           <ResponsiveImage src="/assets/avatars/about-avatar.jpg" loading="eager" sizes="52px" alt="" />
           <span lang="en">Ethan</span>
@@ -47,11 +48,13 @@ const posts = getPosts().slice(0, 5);
       </p>
       <h1 id="greeting">
         我做 <strong lang="en">AI Agent</strong>，<wbr />
-        帮人用<strong>一句话查数据</strong>。
+        <span>
+          帮人用<strong>一句话查数据</strong>。
+        </span>
       </h1>
       {projects.length > 0 && (
         <div class="intro-work">
-          <span class="recent-label">最近在做</span>
+          <span class="recent-label">我的项目</span>
           {projects.map((project, i) => (
             <>
               {i > 0 && <span>和</span>}
@@ -78,8 +81,24 @@ const posts = getPosts().slice(0, 5);
         </div>
       )}
       <div class="intro-links">
+        <a
+          href="/about/#activity"
+          class="git-totals"
+          aria-label={`GitHub 开发足迹，${totals.repos} 个公开仓库，${totals.stars} 个 Star`}
+        >
+          <span>
+            <b>{totals.repos}</b> 个仓库
+          </span>
+          <i></i>
+          <span>
+            <b>{totals.stars}</b> Stars
+          </span>
+        </a>
         <a href="#notes">
-          技术笔记 <Icon name="down" size={19} />
+          <span>
+            <b>{posts.length}</b> 篇笔记
+          </span>{' '}
+          <Icon name="down" size={19} />
         </a>
         <a href="/about/#contact">
           联系我 <Icon name="diagonal" size={19} />
@@ -118,7 +137,7 @@ const posts = getPosts().slice(0, 5);
           全部文章 <Icon name="diagonal" size={18} />
         </a>
       </div>
-      <NoteList posts={posts} summaries />
+      <NoteList posts={posts.slice(0, 5)} summaries />
     </section>
   </div>
 </Layout>

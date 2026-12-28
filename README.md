@@ -26,6 +26,8 @@ npm start
 | `npm run check` | 检查 TypeScript 与 Astro 组件 |
 | `npm run build` | 重建索引和素材，生成静态站点到 `dist/` |
 | `npm run preview` | 在本地查看构建结果 |
+| `npm run sync:github` | 手动同步公开 GitHub 数据，平时由 GitHub Actions 定时执行 |
+| `npm run test:activity` | 离线测试仓库筛选、贡献日历、小电脑问候和笔记推荐 |
 | `npm run verify:release` | 类型检查、构建，并检查收录配置、站内链接、内容、资源和分享图 |
 
 ## 页面与操作
@@ -37,10 +39,18 @@ npm start
 | 文章 `/articles/<id>/` | 桌面滚动目录、手机折叠目录、代码复制、公式、流程图和图片放大 |
 | 项目 `/projects/` | 从真实界面预览进入项目 |
 | 案例 `/projects/<id>/` | 查看源码、技术选型和实现过程。图库支持方向键、左右滑动和原图 |
-| 关于 `/about/` | 查看经历、常用工具和联系方式。直达联系区用 `/about/#contact` |
+| 关于 `/about/` | 个人介绍、开发足迹和联系方式。可直达 `/about/#activity` 或 `/about/#contact` |
 | 404 | 返回首页或技术笔记 |
 
 顶部搜索按钮或 `Ctrl/⌘ + K` 可搜索项目和文章。用上下键选择、回车打开、Esc 关闭。`/` 在文章列表聚焦本页搜索，其他页面打开全站搜索。全站只显示浅色和深色。首次打开参考系统偏好，后续使用本地保存的选择。系统减少动态效果设置会关闭浮动和视差。
+
+首页小电脑按访客当地时间问候，长时间闲置会打盹。点开可抽一篇已发布的笔记，快速连点三下有彩蛋。日历支持触摸、鼠标和键盘。左右键切换日期，Page Up / Page Down 跳一周，Home / End 到首尾。
+
+## GitHub 同步
+
+[定时工作流](.github/workflows/activity.yml) 在北京时间每天 03:23 计划执行，也能在 Actions 中手动运行。它读取 `identity.github` 对应的公开仓库和 GitHub 贡献日历，使用仓库自带的令牌。仓库数、Star 合计和按仓库统计的主要语言均排除 Fork。最近更新不计本站自动同步提交。贡献图使用 GitHub 的每日计数，覆盖标注日期往前 365 天。
+
+工作流只在数据变化或跨月时向 `main` 提交 [快照](src/data/github.json)，触发静态站重新部署。同步失败保留上一份完整数据。网站构建和访客浏览均无需请求 GitHub。修改同步脚本后推送会执行一次读取校验，不会在此次校验中推送快照。
 
 ## 维护
 

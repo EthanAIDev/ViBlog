@@ -146,50 +146,9 @@
     margin-top: 4px;
   }
 }
-.tools > div + div {
-  margin-top: 30px;
-}
-.tools ul {
-  margin-top: 13px;
-}
-.journey {
-  padding: 0;
-  list-style: none;
-}
-.journey li {
-  padding: 0 0 34px 29px;
-  position: relative;
-  border-left: 1px solid var(--line);
-}
-.journey li:last-child {
-  padding-bottom: 0;
-  border-color: transparent;
-}
-.journey li::before {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  left: -5px;
-  top: 8px;
-  background: var(--faint);
-  width: 9px;
-  height: 9px;
-  box-shadow: 0 0 0 5px var(--paper);
-}
-.journey li:first-child::before {
-  background: var(--blue);
-  box-shadow: 0 0 0 5px var(--tint);
-}
-.journey span {
-  font: 14px var(--mono);
-  color: var(--faint);
-}
-.journey h3 {
-  margin: 9px 0;
-}
-.journey p {
-  line-height: 1.85;
-  color: var(--muted);
+.bio .signature b {
+  font: 500 15px var(--mono);
+  letter-spacing: 0.05em;
 }
 .contact {
   padding-bottom: 0;
@@ -270,8 +229,7 @@
     margin-bottom: 16px;
   }
   .bio p,
-  .profile-text p,
-  .journey p {
+  .profile-text p {
     font-size: 16px;
   }
   .profile-row {
