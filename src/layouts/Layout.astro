@@ -39,7 +39,12 @@ const faviconVersion = fs.existsSync(avatarPath)
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-theme="light" transition:animate="none">
+<html
+  lang="zh-CN"
+  data-theme="light"
+  data-release={process.env.CF_PAGES_COMMIT_SHA?.slice(0, 12)}
+  transition:animate="none"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -448,9 +448,18 @@ async function rerenderMermaidForTheme(signal: AbortSignal) {
   }
 }
 
-document.addEventListener('astro:before-preparation', () => {
+document.addEventListener('astro:before-preparation', (event) => {
   clearTimeout(navTimer);
   navTimer = window.setTimeout(() => document.querySelector('.nav-progress')?.classList.add('busy'), 180);
+  // Let the browser load a complete document across deployments. Swapping just
+  // the page would keep the previous release's custom elements and listeners.
+  const release = document.documentElement.dataset.release;
+  if (!release) return;
+  const load = event.loader;
+  event.loader = async () => {
+    await load();
+    if (release !== event.newDocument.documentElement.dataset.release) event.preventDefault();
+  };
 });
 document.addEventListener('astro:before-swap', (event) => {
   syncTheme(event.newDocument, currentTheme());

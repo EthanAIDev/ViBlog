@@ -246,11 +246,11 @@ const label = (text: string) => text.replace(/^\d+[\s-]*/, '').replace(/\.(png|w
                 type="button"
                 data-gallery-image={href + image.src}
                 data-caption={label(image.caption || image.alt)}
-                aria-label={`放大查看${image.alt}`}
+                aria-label={`放大查看${label(image.caption || image.alt)}`}
               >
                 <ResponsiveImage
                   src={href + image.src}
-                  alt={image.alt}
+                  alt={label(image.alt)}
                   sizes="(max-width: 720px) 90vw, 44vw"
                 />
                 <span class="zoom-icon">

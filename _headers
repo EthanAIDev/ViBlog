@@ -1,20 +1,20 @@
 /
-  Cache-Control: public, max-age=60, stale-while-revalidate=86400
+  Cache-Control: public, max-age=60, must-revalidate
 
 /*.html
-  Cache-Control: public, max-age=60, stale-while-revalidate=86400
+  Cache-Control: public, max-age=60, must-revalidate
 
 /posts/*
-  Cache-Control: public, max-age=60, stale-while-revalidate=86400
+  Cache-Control: public, max-age=60, must-revalidate
 
 /articles/*
-  Cache-Control: public, max-age=60, stale-while-revalidate=86400
+  Cache-Control: public, max-age=60, must-revalidate
 
 /projects/*
-  Cache-Control: public, max-age=60, stale-while-revalidate=86400
+  Cache-Control: public, max-age=60, must-revalidate
 
 /about/*
-  Cache-Control: public, max-age=60, stale-while-revalidate=86400
+  Cache-Control: public, max-age=60, must-revalidate
 
 /robots.txt
   Cache-Control: no-cache, must-revalidate

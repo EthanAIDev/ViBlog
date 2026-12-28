@@ -85,9 +85,20 @@ await check('all content routes have correct index and sharing metadata', async 
   }
 });
 
+await check('page caches expire without serving stale HTML across deployments', async () => {
+  const headers = await fs.readFile(path.join(directory, '_headers'), 'utf8');
+  for (const pattern of ['/', '/*.html', '/projects/*', '/posts/*', '/articles/*', '/about/*']) {
+    const rule = headers.split(/\r?\n\r?\n/).find((block) => block.split(/\r?\n/)[0] === pattern);
+    assert.match(rule ?? '', /Cache-Control:.*must-revalidate/i, pattern);
+    assert.doesNotMatch(rule, /stale-while-revalidate/i, pattern);
+  }
+});
+
 await check('all pages provide navigation, a single heading and a two-mode theme switch', async () => {
   for (const route of routes) {
     const html = await fs.readFile(path.join(directory, route), 'utf8');
+    const release = process.env.CF_PAGES_COMMIT_SHA?.slice(0, 12);
+    if (release) assert.ok(html.includes(`data-release="${release}"`), route);
     assert.equal((html.match(/<h1\b/g) || []).length, 1, route);
     assert.equal((html.match(/data-theme-toggle\b/g) || []).length, 1, route);
     assert.ok(!html.includes('data-theme-choice='), route);
@@ -145,6 +156,10 @@ await check('case studies keep section anchors, original gallery and adjacent na
       for (const key of ['features', 'implementation', 'technology'])
         assert.ok(detail.includes('<details id="' + key + '"'), id + ' ' + key);
       assert.ok(detail.includes('class="gallery-grid"'));
+    }
+    for (const [button, caption] of detail.matchAll(/<button\b[^>]*data-caption="([^"]+)"[^>]*>/g)) {
+      if (button.includes('aria-label="放大查看'))
+        assert.ok(button.includes(`aria-label="放大查看${caption}"`), id);
     }
     if (projects.length > 1) assert.match(detail, /<a [^>]*rel="next"/);
     if (projects.length > 2) assert.match(detail, /<a [^>]*rel="prev"/);

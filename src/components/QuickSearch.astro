@@ -66,11 +66,21 @@ const results = [
 
 <style>
   .quick-search {
+    --top: clamp(50px, 15dvh, 155px);
     width: min(600px, calc(100% - 28px));
     max-width: none;
-    margin: clamp(50px, 15dvh, 155px) auto auto;
+    margin: var(--top) auto auto;
+    max-height: calc(100dvh - var(--top) - max(12px, env(safe-area-inset-bottom)));
     overflow: hidden;
     border-radius: 20px;
+  }
+  .quick-search[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .quick-top,
+  .quick-help {
+    flex: none;
   }
   .quick-top,
   .quick-help,
@@ -160,7 +170,7 @@ const results = [
   }
   @media (max-width: 610px) {
     .quick-search {
-      margin: 6dvh auto auto;
+      --top: 6dvh;
     }
     .quick-top {
       padding: 10px 8px 10px 18px;
@@ -175,6 +185,15 @@ const results = [
       font-size: 14px;
       padding: 9px 6px;
       gap: 9px;
+    }
+  }
+  @media (max-height: 480px) {
+    .quick-search {
+      --top: max(12px, env(safe-area-inset-top));
+    }
+    .quick-top,
+    .quick-help {
+      padding-block: 6px;
     }
   }
 </style>

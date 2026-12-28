@@ -309,7 +309,10 @@ const items: { id: ObjectName; name: string; text?: string; href: string }[] = [
       document.addEventListener(
         'focusin',
         (e) => {
-          if (active && !active.parentElement?.contains(e.target as Node)) close();
+          // A tap focuses a link before click. Collapsing the card then moves the
+          // link out from under the finger. Leave pointer dismissal to click.
+          const target = e.target as HTMLElement;
+          if (active && target.matches(':focus-visible') && !active.parentElement?.contains(target)) close();
         },
         { signal },
       );
