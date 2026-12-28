@@ -193,14 +193,14 @@ main {
   position: sticky;
   inset-block-start: 0;
   z-index: 20;
-  background: transparent;
-
-  transition: box-shadow 0.2s;
-}
-.site-header.scrolled,
-.site-header:has(.open) {
   background: var(--paper);
-  box-shadow: 0 1px var(--line);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .site-header {
+    background-color: color-mix(in srgb, var(--paper) 86%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(20px);
+    backdrop-filter: saturate(1.4) blur(20px);
+  }
 }
 .header-inner {
   display: grid;
@@ -298,9 +298,6 @@ main {
   justify-self: end;
   gap: 6px;
 }
-.github-link {
-  margin-right: 5px;
-}
 .quick-toggle svg {
   stroke-width: 1.9;
 }
@@ -315,17 +312,11 @@ main {
   }
 }
 .github-link {
+  margin-right: 12px;
   gap: 6px;
   font-size: 14px;
   font-weight: 610;
   letter-spacing: -0.025em;
-}
-.github-link::after {
-  content: '';
-  background: var(--line);
-  width: 1px;
-  height: 20px;
-  margin-left: 17px;
 }
 .icon-button {
   width: 42px;
@@ -433,7 +424,7 @@ main {
 .nav-progress,
 .reading-progress {
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
   height: 2px;
   background: var(--blue);
@@ -698,9 +689,6 @@ body:has(dialog[open]) {
   .header-actions {
     gap: 12px;
   }
-  .github-link::after {
-    margin-left: 8px;
-  }
 }
 @media (min-width: 761px) and (max-width: 1160px) {
   .site-footer :is(.colophon, .invitation) {
@@ -746,7 +734,9 @@ body:has(dialog[open]) {
     overflow: hidden;
   }
   .site-header:has(.primary-nav.open) {
+    /* Keep the fixed menu positioned against the viewport. */
     background: var(--paper);
+    -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   .primary-nav {
@@ -883,7 +873,7 @@ body:has(dialog[open]) {
     border: 0;
     box-shadow: none;
   }
-  body:has(.primary-nav.open) .floating-top {
+  body:has(.primary-nav.open) :is(.floating-top, .reading-progress) {
     display: none;
   }
   .actions {

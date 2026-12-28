@@ -133,7 +133,6 @@ function initScroll(signal: AbortSignal) {
   const sync = () => {
     frame = 0;
     const atEnd = document.documentElement.scrollHeight - innerHeight - scrollY;
-    header.classList.toggle('scrolled', scrollY > 8);
     top.hidden = scrollY < 480;
     top.classList.toggle('near-end', atEnd < 110);
     if (article && progress) {

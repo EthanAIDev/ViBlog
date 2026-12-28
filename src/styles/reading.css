@@ -1,12 +1,6 @@
 .reader-top {
   padding-block: 28px 32px;
 }
-.reading-progress {
-  position: fixed;
-  top: calc(var(--bar) - 2px);
-  bottom: auto;
-  z-index: 22;
-}
 .wrap.reader {
   max-width: 1100px;
 }

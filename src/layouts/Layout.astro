@@ -152,6 +152,7 @@ const faviconVersion = fs.existsSync(avatarPath)
           </button>
         </div>
       </div>
+      {page === 'article' && <div class="reading-progress" aria-hidden="true"></div>}
       <div class="nav-progress" aria-hidden="true"></div>
     </header>
     <QuickSearch />
