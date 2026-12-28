@@ -8,6 +8,7 @@
 - 默认 `SITE_ENV=preview`：页面 `noindex, nofollow`，robots 禁止抓取；canonical 与分享地址采用已确认的正式域名，不使用 localhost。
 - 正式发布设置 `SITE_ENV=production`；默认域名为 `https://exl.qzz.io`，可通过 `SITE_URL` 覆盖。域名必须是完整 HTTPS 源地址，不能带子路径、查询或本地地址。不合法时构建失败。
 - 支持 `.env` 本地配置，示例见 `.env.example`；托管平台直接设置同名构建环境变量。
+- 公开站名默认使用 Ethan。若配置了 `SITE_NAME`，构建时会采用该值。仓库名 ViBlog 和作者署名独立保留。
 - 上线前执行 `npm run check`、`npm run build` 和 `node scripts/inspect-release.mjs`。在 `npm run preview` 提供的地址检查两种配色、键盘搜索、项目图库、文章目录与手机导航。后文关于三维装置的检查记录仅对应旧版。
 - `_headers` 提供 HTML 重新验证和带哈希资源长缓存；须确认所选平台支持该文件，并检查实际 HTTP 响应。
 - 正式域名启用 HTTPS；验证不存在路径返回 404、旧 `.html` 与 query ID 入口继续可达。
@@ -27,7 +28,7 @@
 
 此站点不需要 Cloudflare adapter、Functions 或常驻 Node 服务。`robots.txt` 和站点地图在构建时生成普通文件。旧项目如使用根目录作为发布目录，必须改为 `dist`；不要将源码目录直接当作构建结果。
 
-核对设置后先推送预览分支，检查站点、缓存、旧链接、真实 404 与图片加载，再将已验收提交用于正式分支。当前本机 GitHub CLI 尚未认证，未读取或修改远端 Cloudflare 设置。
+推送正式分支后检查 Cloudflare Pages 构建状态，并在正式域名复查导航、分享信息、旧链接、404 与图片加载。
 
 依据：[Cloudflare Astro 指南](https://developers.cloudflare.com/pages/framework-guides/deploy-an-astro-site/)、[Node 版本设置](https://developers.cloudflare.com/pages/configuration/build-image/)、[响应头规则](https://developers.cloudflare.com/pages/configuration/headers/)。
 

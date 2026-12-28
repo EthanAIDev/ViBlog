@@ -54,8 +54,10 @@ function initHeader(signal: AbortSignal) {
 
   const nav = document.querySelector<HTMLElement>('#main-nav')!;
   const menu = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const underneath = document.querySelectorAll<HTMLElement>('main, .site-footer, [data-back-to-top]');
   const show = (open: boolean) => {
     nav.classList.toggle('open', open);
+    for (const el of underneath) el.inert = open;
     menu.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-label', open ? '关闭主导航' : '打开主导航');
   };
@@ -100,9 +102,11 @@ function initScroll(signal: AbortSignal) {
   const progress = document.querySelector<HTMLElement>('.reading-progress');
   const article = document.querySelector<HTMLElement>('.article-shell');
   const nav = document.querySelector<HTMLElement>('[data-outline]');
+  let parent: HTMLAnchorElement | undefined;
   const links = [...(nav?.querySelectorAll('a') || [])].flatMap((link) => {
     const section = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-    return section ? [{ link, section }] : [];
+    if (!link.classList.contains('toc-subheading')) parent = link;
+    return section ? [{ link, section, parent }] : [];
   });
   const mobileToc = document.querySelector<HTMLDetailsElement>('.article-toc');
   mobileToc?.addEventListener(
@@ -137,12 +141,17 @@ function initScroll(signal: AbortSignal) {
       progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, scrollY / Math.max(1, bottom))) + ')';
     }
     if (!nav || !links.length || !nav.offsetWidth) return;
-    let next = links[0].link;
-    for (const { link, section } of links) {
-      if (atEnd > 12 && section.getBoundingClientRect().top > header.offsetHeight + 55) break;
-      next = link;
+    let current = links[0];
+    for (const item of links) {
+      if (atEnd > 12 && item.section.getBoundingClientRect().top > header.offsetHeight + 55) break;
+      current = item;
     }
+    const next = current.link;
     if (next !== active) {
+      for (const item of links) {
+        if (item.link.classList.contains('toc-subheading')) item.link.hidden = item.parent !== current.parent;
+        item.link.classList.toggle('in-section', item.link === current.parent);
+      }
       active?.removeAttribute('aria-current');
       next.setAttribute('aria-current', 'location');
       active = next;

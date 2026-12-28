@@ -2,77 +2,67 @@
 import { desk, type ObjectName } from '../lib/desk';
 import Icon from './Icon.astro';
 
-const items: { id: ObjectName; name: string; text: string; link: string; href: string }[] = [
+const items: { id: ObjectName; name: string; text: string; href: string }[] = [
   {
     id: 'crt',
     name: '经营驾驶舱',
-    text: '利润为什么下降了？把一个经营问题拆成几次查询，再用图表核对结果。',
-    link: '打开 Agentic BI Copilot',
+    text: '追踪各区域的利润变化。',
     href: '/projects/p001/',
   },
   {
     id: 'disk',
     name: '行情存档',
-    text: '输入一个股票名称和一段时间，看看 ChatBI 怎样把对话变成一张走势图。',
-    link: '看看 ChatBI',
+    text: '和 ChatBI 聊聊行情。',
     href: '/projects/p002/',
   },
   {
     id: 'keys',
     name: '写作键盘',
-    text: '我的 Markdown 笔记放在 Git 仓库里。每次提交，都能回到某个想法刚出现的时候。',
-    link: '翻阅技术笔记',
+    text: '翻看我的开发笔记。',
     href: '/posts/',
   },
   {
     id: 'rover',
     name: '探索车',
-    text: 'Agent、Skill 和 Harness 各自解决什么问题？这份阅读清单收录了我常翻的原始文档。',
-    link: '打开阅读清单',
+    text: 'AI 开发阅读清单。',
     href: '/articles/10000001/',
   },
   {
     id: 'chip',
     name: '推理芯片',
-    text: '从输入的第一个 Token 出发，沿着一次推理看看模型如何选出下一个词。',
-    link: '拆解大模型推理',
+    text: '模型怎样预测下一个词？',
     href: '/articles/10000002/',
   },
   {
     id: 'camera',
     name: '开发快照',
-    text: '从早期的文章列表到现在的个人网站，ViBlog 的界面变化都留在了项目档案里。',
-    link: '查看历史界面',
+    text: '回看本站的历次改版。',
     href: '/projects/p003/#gallery',
   },
 ];
 ---
 
 <object-desk class="desk" role="group" aria-label="桌面物件，点按发现项目与笔记">
-  {items.map(({ id, name, text, link, href }, index) => (
+  {items.map(({ id, name, text, href }, index) => (
     <div class:list={['keepsake', id]} style={`--order:${index}`}>
-      <button class="toy" aria-label={name} popovertarget={`object-${id}`} type="button">
+      <button
+        class="toy"
+        aria-label={name}
+        aria-controls={`object-${id}`}
+        aria-expanded="false"
+        type="button"
+      >
         <img src={desk[id].src} width="160" height="160" alt="" draggable="false" />
         <span class="toy-hint" aria-hidden="true">
           {name}
         </span>
       </button>
-      <div class="object-note" id={`object-${id}`} popover="auto" role="dialog" aria-label={name}>
-        <strong>{name}</strong>
-        <button
-          type="button"
-          class="icon-button"
-          popovertarget={`object-${id}`}
-          popovertargetaction="hide"
-          aria-label="关闭卡片"
-        >
-          <Icon name="close" size={18} />
-        </button>
-        <p>{text}</p>
-        <a href={href}>
-          {link} <Icon name="arrow" size={16} />
-        </a>
-      </div>
+      <a class="object-note" id={`object-${id}`} href={href} hidden>
+        <strong>
+          {name} <Icon name="diagonal" size={15} />
+        </strong>
+        <span>{text}</span>
+      </a>
     </div>
   ))}
 </object-desk>
@@ -93,7 +83,7 @@ const items: { id: ObjectName; name: string; text: string; link: string; href: s
       hero.addEventListener(
         'pointermove',
         (event) => {
-          if (!motion.matches || event.pointerType !== 'mouse') return;
+          if (active || !motion.matches || event.pointerType !== 'mouse') return;
           const box = hero.getBoundingClientRect();
           this.style.setProperty('--dx', ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
           this.style.setProperty('--dy', ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
@@ -103,44 +93,114 @@ const items: { id: ObjectName; name: string; text: string; link: string; href: s
       hero.addEventListener('pointerleave', reset, { signal });
       motion.addEventListener('change', reset, { signal });
 
-      for (const toy of this.querySelectorAll<HTMLButtonElement>('.toy')) {
-        const note = toy.nextElementSibling as HTMLElement;
-        const position = () => {
-          if (!note.matches(':popover-open')) return;
-          if (!toy.offsetWidth) {
-            note.hidePopover();
-            return;
+      const toys = [...this.querySelectorAll<HTMLButtonElement>('.toy')];
+      const mobile = matchMedia('(max-width: 760px)');
+      let active: HTMLButtonElement | undefined;
+      const close = () => {
+        if (!active) return;
+        active.setAttribute('aria-expanded', 'false');
+        (active.nextElementSibling as HTMLElement).hidden = true;
+        this.style.removeProperty('--reveal');
+        this.removeAttribute('expanded');
+        this.removeAttribute('overflowing');
+        active = undefined;
+      };
+      const place = () => {
+        if (!active) return;
+        if (!active.offsetWidth) return close();
+        const note = active.nextElementSibling as HTMLElement;
+        note.style.removeProperty('max-width');
+        this.removeAttribute('overflowing');
+        if (mobile.matches) {
+          note.style.removeProperty('left');
+          note.style.removeProperty('top');
+          this.style.setProperty('--reveal', note.offsetHeight + 14 + 'px');
+          return;
+        }
+        this.style.removeProperty('--reveal');
+        // Each edge of a shortcut or the introduction is a possible boundary
+        // for the closest free rectangle, including on narrow tablet screens.
+        const box = this.getBoundingClientRect();
+        const bounds = (item: HTMLElement) =>
+          new DOMRect(item.offsetLeft, item.offsetTop, item.offsetWidth, item.offsetHeight);
+        const rect = bounds(active);
+        const gap = 10;
+        const intro = bounds(hero.querySelector<HTMLElement>('.intro-copy')!);
+        if (rect.top < intro.bottom && rect.bottom > intro.top) {
+          const space = Math.max(intro.left - rect.right, rect.left - intro.right) - 2 * gap;
+          if (space >= 108) note.style.maxWidth = space + 'px';
+        }
+        const w = note.offsetWidth,
+          h = note.offsetHeight;
+        const block = [...toys.map(bounds), intro];
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const xs = [
+          cx - w / 2,
+          8,
+          box.width - w - 8,
+          ...block.flatMap((b) => [b.left - w - gap, b.right + gap]),
+        ];
+        const ys = [
+          cy - h / 2,
+          0,
+          box.height - h,
+          ...block.flatMap((b) => [b.top - h - gap, b.bottom + gap]),
+        ];
+        let best: { x: number; y: number; score: number } | undefined;
+        for (const x of xs) {
+          if (x < 8 || x + w > box.width - 8) continue;
+          for (const y of ys) {
+            if (
+              y < 0 ||
+              y + h > box.height ||
+              block.some(
+                (b) => x < b.right + gap && x + w > b.left - gap && y < b.bottom + gap && y + h > b.top - gap,
+              )
+            )
+              continue;
+            const score = Math.hypot(x + w / 2 - cx, y + h / 2 - cy);
+            if (!best || score < best.score) best = { x, y, score };
           }
-          const rect = toy.getBoundingClientRect();
-          const gap = 6;
-          const below = rect.bottom + gap;
-          const x = Math.max(
-            12,
-            Math.min(innerWidth - note.offsetWidth - 12, rect.left + (rect.width - note.offsetWidth) / 2),
-          );
-          const y = below + note.offsetHeight < innerHeight - 12 ? below : rect.top - note.offsetHeight - gap;
-          note.style.left = x + 'px';
-          note.style.top = Math.max(8, y) + 'px';
-        };
-        note.addEventListener(
-          'toggle',
-          () => {
-            if (note.matches(':popover-open')) {
-              position();
-              if (toy.matches(':focus-visible')) note.querySelector('a')?.focus({ preventScroll: true });
-            }
-          },
-          { signal },
-        );
-        window.addEventListener('resize', position, { signal });
-        window.addEventListener(
-          'scroll',
-          () => {
-            if (note.matches(':popover-open')) note.hidePopover();
-          },
-          { passive: true, signal },
-        );
-
+        }
+        if (best) {
+          note.style.left = best.x + 'px';
+          note.style.top = best.y + 'px';
+          return;
+        }
+        // Compact fallback in case zoom or large type consumes both rails.
+        note.style.left = Math.max(0, Math.min(box.width - w, cx - w / 2)) + 'px';
+        note.style.top = box.height + 'px';
+        this.setAttribute('overflowing', '');
+        this.style.setProperty('--reveal', h + 16 + 'px');
+      };
+      document.addEventListener(
+        'click',
+        (e) => {
+          if (!this.contains(e.target as Node)) close();
+        },
+        { signal },
+      );
+      document.addEventListener(
+        'focusin',
+        (e) => {
+          if (active && !active.parentElement?.contains(e.target as Node)) close();
+        },
+        { signal },
+      );
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key === 'Escape' && active) {
+            const trigger = active;
+            close();
+            trigger.focus({ preventScroll: true });
+          }
+        },
+        { signal },
+      );
+      window.addEventListener('resize', place, { signal });
+      for (const toy of toys) {
         let start: { x: number; y: number } | undefined;
         let dragged = false;
         toy.addEventListener(
@@ -162,7 +222,7 @@ const items: { id: ObjectName; name: string; text: string; link: string; href: s
             const distance = Math.hypot(x, y);
             if (distance < 6 && !dragged) return;
             dragged = true;
-            if (note.matches(':popover-open')) note.hidePopover();
+            close();
             const ratio = 1 / (1 + distance / 110);
             toy.style.transform = `translate(${x * ratio}px,${y * ratio}px) rotate(${(x * ratio) / 5}deg)`;
             toy.classList.add('held');
@@ -181,8 +241,20 @@ const items: { id: ObjectName; name: string; text: string; link: string; href: s
         toy.addEventListener(
           'click',
           (event) => {
-            if (dragged && event.detail) event.preventDefault();
+            const moved = dragged && event.detail;
             dragged = false;
+            if (moved) return;
+            const opened = active === toy;
+            close();
+            if (opened) return;
+            active = toy;
+            this.setAttribute('expanded', '');
+            reset();
+            const note = toy.nextElementSibling as HTMLAnchorElement;
+            note.hidden = false;
+            toy.setAttribute('aria-expanded', 'true');
+            place();
+            if (!event.detail) note.focus({ preventScroll: true });
           },
           { signal },
         );

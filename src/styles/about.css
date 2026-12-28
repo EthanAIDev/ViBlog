@@ -8,18 +8,30 @@
   gap: 6%;
 }
 .bio {
-  padding: 85px 0 95px;
+  padding: 68px 0 73px;
   align-items: center;
 }
 .bio h1 {
-  font-size: clamp(36px, 3.8vw, 52px);
-  margin-bottom: 25px;
+  font-size: clamp(32px, 2.95vw, 43px);
+  margin: 16px 0 19px;
 }
 .bio p,
 .profile-text p {
   line-height: 1.95;
   font-size: 17px;
   color: var(--muted);
+}
+.bio .signature {
+  font-size: 16px;
+  color: var(--ink);
+  font-weight: 540;
+}
+.signature span {
+  color: var(--blue);
+  margin-inline: 9px;
+}
+.bio p a {
+  color: var(--blue);
 }
 .bio p + p {
   margin-top: 8px;
@@ -46,13 +58,16 @@
     0 0 0 8px var(--panel),
     0 14px 32px #15152f12;
 }
+[data-theme='dark'] .bio-art img:first-child {
+  filter: brightness(0.82);
+}
 .bio-camera {
   position: absolute;
   width: 41%;
   bottom: -3%;
   right: -10%;
   transform: rotate(16deg);
-  filter: drop-shadow(0 6px 8px #060b1d1a);
+  filter: var(--lift);
 }
 .bio-art span {
   left: -9%;
@@ -65,11 +80,11 @@
   padding: 58px 0;
 }
 .profile-row h2 {
-  font-size: 25px;
+  font-size: 22px;
 }
 .profile-row h3 {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .profile-text p + p {
   margin-top: 19px;
@@ -142,7 +157,7 @@
   text-align: left;
   padding: 15px 0;
   border-bottom: 1px solid var(--line);
-  font-weight: 650;
+  font-weight: 550;
 }
 .contact-links > div {
   padding: 9px 0;

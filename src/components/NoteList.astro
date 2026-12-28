@@ -3,15 +3,19 @@ import Icon from './Icon.astro';
 import type { Post } from '../lib/content';
 interface Props {
   posts: Post[];
+  summaries?: boolean;
 }
-const { posts } = Astro.props;
+const { posts, summaries = false } = Astro.props;
 ---
 
 <div class="note-list">
   {posts.map((post) => (
     <a class="note-link" href={post.href}>
       <time datetime={post.date}>{post.displayDate}</time>
-      <h3>{post.listTitle || post.title}</h3>
+      <div class="note-copy">
+        <h3>{post.listTitle || post.title}</h3>
+        {summaries && post.excerpt && <p>{post.excerpt}</p>}
+      </div>
       <span class="note-topic">{post.tags[0] || post.type}</span>
       <span class="minutes">{post.minutes} 分钟</span>
       <Icon name="diagonal" size={21} />

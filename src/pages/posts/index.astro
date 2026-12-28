@@ -7,12 +7,12 @@ const posts = getPosts();
 ---
 
 <Layout
-  title="技术笔记 — ViBlog"
+  title="技术笔记"
   description="Ethan 的 AI 工程笔记，记录大模型推理、微调部署和智能体开发。"
   page="posts"
 >
   <div class="wrap collection archive">
-    <PageTitle title="技术笔记" object="keys" description="关于大模型、智能体，以及我在开发中遇到的问题。" />
+    <PageTitle title="技术笔记" object="keys" description="大模型、智能体与开发实践。" />
     <ArticleIndex posts={posts} client:load />
   </div>
 </Layout>

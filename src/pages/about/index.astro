@@ -1,4 +1,5 @@
 ---
+import { identity } from '../../../site.config.mjs';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import ResponsiveImage from '../../components/ResponsiveImage.astro';
@@ -14,11 +15,7 @@ const tools = [
   { title: '前端与可视化', items: ['Next.js', 'React', 'TypeScript', 'ECharts', 'Astro'] },
 ];
 const history = [
-  [
-    '2026 — 至今',
-    '记录项目与实践',
-    '在 ViBlog 整理实验记录、项目截图和技术文章，把当时的判断和取舍也写下来。',
-  ],
+  ['2026 — 至今', '记录项目与实践', '在这里整理实验记录、项目截图和技术文章，把当时的判断和取舍也写下来。'],
   [
     '2024 — 2025',
     '开发 AI 应用',
@@ -45,7 +42,7 @@ const channels = [
 ---
 
 <Layout
-  title="关于 Ethan — ViBlog"
+  title="关于我"
   description="我是 Ethan，AI Agent 开发工程师。这里有我的工作方式、常用工具和联系方式。"
   page="about"
 >
@@ -62,10 +59,17 @@ const channels = [
         <span aria-hidden="true">✦</span>
       </div>
       <div>
-        <h1>你好，我是 Ethan。</h1>
-        <p>AI Agent 开发工程师，ViBlog 的作者。</p>
+        <p class="signature">
+          Ethan <span> / </span> AI Agent 开发工程师
+        </p>
+        <h1>
+          这个月的利润，
+          <br />
+          为什么变少了？
+        </h1>
         <p>
-          我在做能回答经营问题的工具。比如你问「这个月利润为什么变少了」，它得找到正确的数据，算清楚，再把依据讲明白。
+          做 <a href="/projects/p001/">Agentic BI Copilot</a>{' '}
+          时，我常拿这个问题做测试。我希望工具能查到数字，也能让提问的人看懂每一步是怎么算的。
         </p>
         <div class="actions">
           <a class="button" href="/projects/">
@@ -125,18 +129,19 @@ const channels = [
       <h2>联系我</h2>
       <div class="contact-links">
         <div>
-          <a href="mailto:ethandev@qq.com">
-            <span>邮箱</span>ethandev@qq.com <Icon name="diagonal" size={18} />
+          <a href={`mailto:${identity.email}`}>
+            <span>邮箱</span>
+            {identity.email} <Icon name="diagonal" size={18} />
           </a>
-          <button class="copy-button" type="button" data-copy="ethandev@qq.com" aria-label="复制邮箱">
+          <button class="copy-button" type="button" data-copy={identity.email} aria-label="复制邮箱">
             <Icon name="copy" size={16} />
             <span>复制</span>
           </button>
         </div>
-        <a href="https://github.com/EthanAIDev" target="_blank" rel="noopener noreferrer">
+        <a href={identity.github} target="_blank" rel="noopener noreferrer">
           <span>GitHub</span>EthanAIDev <Icon name="diagonal" size={18} />
         </a>
-        <a href="https://x.com/EthanAIDev" target="_blank" rel="noopener noreferrer">
+        <a href={identity.x} target="_blank" rel="noopener noreferrer">
           <span>X</span>@EthanAIDev <Icon name="diagonal" size={18} />
         </a>
         {channels.map(({ id, title, label, image, action }) => (

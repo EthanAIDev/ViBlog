@@ -11,6 +11,7 @@ import rehypeStringify from 'rehype-stringify';
 import rehypeSlug from 'rehype-slug';
 import type { Root } from 'mdast';
 import { optimizedImage, imageVariant } from './images';
+import { renderMermaidSVG } from 'beautiful-mermaid';
 
 export type Post = {
   id: string;
@@ -89,6 +90,7 @@ function articleHeadings() {
 }
 
 export async function renderMarkdown(markdown: string, assetBase = '') {
+  const diagrams: string[] = [];
   const notes: Record<string, string> = {
     NOTE: '笔记',
     TIP: '提示',
@@ -109,6 +111,32 @@ export async function renderMarkdown(markdown: string, assetBase = '') {
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkMath)
+    .use(() => (tree: Root) => {
+      for (const node of tree.children) {
+        if (node.type !== 'code' || node.lang !== 'mermaid' || !/^\s*(graph|flowchart)\s/.test(node.value))
+          continue;
+        try {
+          // Inline graph geometry at build time. Inherit both palettes from
+          // the page, with no embedded stylesheet or remote font imports.
+          const prefix = 'flow-' + assetBase.replace(/[^a-zA-Z0-9]/g, '') + '-' + diagrams.length + '-';
+          const svg = renderMermaidSVG(node.value, {
+            padding: 17,
+            nodeSpacing: 24,
+            layerSpacing: 26,
+            transparent: true,
+          })
+            .replace(/<style>[\s\S]*?<\/style>/g, '')
+            .replace(/ style="--bg:[^"]+"/, ' role="img" aria-label="流程图"')
+            .replace(/id="arrowhead/g, 'id="' + prefix + 'arrowhead')
+            .replace(/url\(#arrowhead/g, 'url(#' + prefix + 'arrowhead');
+          // Let remark serialize the original code as escaped HTML for the
+          // disclosure. The existing client renderer handles other syntaxes.
+          node.lang = 'flow-source-' + diagrams.push(svg);
+        } catch {
+          // Fall back to the full Mermaid engine for unsupported flow syntax.
+        }
+      }
+    })
     .use(articleHeadings)
     .use(remarkRehype)
     .use(rehypeSlug)
@@ -117,10 +145,16 @@ export async function renderMarkdown(markdown: string, assetBase = '') {
     .use(rehypeStringify)
     .process(source);
   // Markdown remains in its original content folder. Resolve relative image references there.
-  const html = String(processed).replace(
-    /src="(?!https?:|data:|\/)([^"]+)"/g,
-    (_match, source: string) => `src="${assetBase}${source}"`,
-  );
+  const html = String(processed)
+    .replace(
+      /<pre><code class="(?:hljs )?language-flow-source-(\d+)">([\s\S]*?)<\/code><\/pre>/g,
+      (pre, position, code) =>
+        diagrams[Number(position) - 1]
+          ? `<figure class="mermaid-diagram static-flow">${diagrams[Number(position) - 1]}<details><summary>查看图表源码</summary><pre><code>${code}</code></pre></details></figure>`
+          : pre,
+    )
+    .replace(/(<h[23] id="[^"]+">)(?:[0-9]\uFE0F?\u20E3|[📌💡🔬📝])\s*/gu, '$1')
+    .replace(/src="(?!https?:|data:|\/)([^"]+)"/g, (_match, source: string) => `src="${assetBase}${source}"`);
   return html.replace(
     /<img\b([^>]*?)src="([^"]+)"([^>]*)>/g,
     (tag, before: string, source: string, after: string) => {

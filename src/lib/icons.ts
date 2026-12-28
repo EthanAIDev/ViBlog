@@ -18,6 +18,7 @@ export const iconPaths: Record<string, string> = {
   up: 'M12 20V4m-6 6 6-6 6 6',
   down: 'M12 4v16m-6-6 6 6 6-6',
   check: 'm5 12 4 4L19 6',
+  filter: 'M3 6h5m4 0h9M3 18h9m4 0h5M12 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   layers: 'm4 7 8-4 8 4-8 4-8-4zm0 5 8 4 8-4M4 17l8 4 8-4',
   play: 'm8 5 11 7-11 7V5z',
   pause: 'M8 5v14M16 5v14',

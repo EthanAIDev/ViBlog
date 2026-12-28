@@ -7,7 +7,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/global.css';
 import QuickSearch from '../components/QuickSearch.astro';
 import Icon from '../components/Icon.astro';
-import { site } from '../../site.config.mjs';
+import { site, identity } from '../../site.config.mjs';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -17,11 +17,12 @@ interface Props {
 }
 
 const {
-  title = 'ViBlog — Ethan 的项目与技术笔记',
+  title: pageTitle,
   description = 'Ethan 的个人网站。用 AI Agent 让人用自然语言查数据，分享智能体编排、知识检索和模型微调的项目与笔记。',
   page = 'home',
 } = Astro.props;
 
+const title = pageTitle ? `${pageTitle} — ${identity.name}` : `${identity.name} — AI 项目与技术笔记`;
 const routes = [
   { url: '/', title: '首页', active: page === 'home' },
   { url: '/projects/', title: '项目', active: page === 'project' || page === 'projects' },
@@ -42,7 +43,7 @@ const faviconVersion = fs.existsSync(avatarPath)
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="author" content="Ethan" />
+    <meta name="author" content={identity.author} />
     <meta name="robots" content={site.indexable && page !== '404' ? 'index, follow' : 'noindex, nofollow'} />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#f9f9f7" />
@@ -61,13 +62,13 @@ const faviconVersion = fs.existsSync(avatarPath)
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={page === 'article' ? 'article' : 'website'} />
-    <meta property="og:site_name" content="ViBlog · Ethan" />
+    <meta property="og:site_name" content={identity.name} />
     <meta property="og:locale" content="zh_CN" />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={shareImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="ViBlog · Ethan 的项目与技术笔记" />
+    <meta property="og:image:alt" content={`${identity.name} 的项目与技术笔记`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -84,28 +85,36 @@ const faviconVersion = fs.existsSync(avatarPath)
     </a>
     <header class="site-header" transition:animate="none">
       <div class="wrap header-inner">
-        <a class="brand" href="/" aria-label="ViBlog 首页" data-astro-prefetch="load">
+        <a class="brand" href="/" aria-label={identity.name + ' 首页'} data-astro-prefetch="load">
           <span class="brand-dots" aria-hidden="true">
             {Array.from({ length: 9 }, () => (
               <i />
             ))}
           </span>
-          ViBlog
+          {identity.name}
         </a>
         <nav class="primary-nav" id="main-nav" aria-label="主导航">
-          {routes.map(({ url, title, active }) => (
-            <a href={url} data-astro-prefetch="load" aria-current={active ? 'page' : undefined}>
+          {routes.map(({ url, title, active }, i) => (
+            <a
+              data-number={String(i + 1).padStart(2, '0')}
+              href={url}
+              data-astro-prefetch="load"
+              aria-current={active ? 'page' : undefined}
+            >
               {title}
             </a>
           ))}
+          <div class="nav-tail">
+            <a href={identity.github} target="_blank" rel="noopener noreferrer">
+              GitHub <Icon name="diagonal" size={16} />
+            </a>
+            <a href={`mailto:${identity.email}`}>
+              写邮件 <Icon name="mail" size={16} />
+            </a>
+          </div>
         </nav>
         <div class="header-actions">
-          <a
-            class="github-link"
-            href="https://github.com/EthanAIDev"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a class="github-link" href={identity.github} target="_blank" rel="noopener noreferrer">
             GitHub <Icon name="diagonal" size={17} />
           </a>
           <button
@@ -117,11 +126,16 @@ const faviconVersion = fs.existsSync(avatarPath)
             aria-haspopup="dialog"
             aria-controls="quick-search"
           >
-            <Icon name="search" size={21} />
+            <Icon name="search" size={19} />
           </button>
           <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换深浅色">
-            <Icon name="moon" size={22} />
-            <Icon name="sun" size={23} />
+            <span class="switch-case" aria-hidden="true">
+              <span class="keycap">
+                <Icon name="sun" size={15} />
+                <Icon name="moon" size={14} />
+              </span>
+              <span class="led"></span>
+            </span>
           </button>
           <button
             class="icon-button menu-toggle"
@@ -144,13 +158,18 @@ const faviconVersion = fs.existsSync(avatarPath)
         .theme-toggle,
         .quick-toggle,
         .article-tools,
-        .topic-filter,
+        .filters-panel,
         .copy-button,
         .qr-button {
           display: none !important;
         }
         .primary-nav {
           display: flex !important;
+          flex-direction: row !important;
+          inset: auto !important;
+          min-height: 0 !important;
+          width: 100% !important;
+          padding: 0 !important;
           position: static !important;
           box-shadow: none !important;
         }
@@ -171,18 +190,51 @@ const faviconVersion = fs.existsSync(avatarPath)
       <Icon name="up" size={20} />
     </button>
     <footer class="wrap site-footer">
-      <span>© {new Date().getFullYear()} Ethan</span>
-      <a
-        class="license"
-        href="https://creativecommons.org/licenses/by-nc/4.0/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        CC BY-NC 4.0
-      </a>
-      <a class="footer-mail" href="mailto:ethandev@qq.com">
-        ethandev@qq.com <Icon name="diagonal" size={15} />
-      </a>
+      {page !== 'about' && (
+        <div class="invitation">
+          <div>
+            <h2>有个数据问题想聊聊？</h2>
+            <p>欢迎交流 AI 工具、数据分析和项目合作。</p>
+          </div>
+          <div class="mail-actions">
+            <a href={`mailto:${identity.email}`}>
+              写邮件 <Icon name="diagonal" size={18} />
+            </a>
+            <button
+              class="copy-button"
+              type="button"
+              data-copy={identity.email}
+              aria-label="复制邮箱"
+              title={identity.email}
+            >
+              <Icon name="copy" size={15} />
+              <span>复制邮箱</span>
+            </button>
+          </div>
+        </div>
+      )}
+      <div class="colophon">
+        <span>
+          © {new Date().getFullYear()} {identity.author}
+        </span>
+        <a
+          class="license"
+          href="https://creativecommons.org/licenses/by-nc/4.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          CC BY-NC 4.0
+        </a>
+        <a class="footer-mail" href={`mailto:${identity.email}`}>
+          {identity.email}
+        </a>
+        <a href={identity.github} target="_blank" rel="noopener noreferrer">
+          GitHub <Icon name="diagonal" size={14} />
+        </a>
+        <a href={identity.x} target="_blank" rel="noopener noreferrer">
+          X <Icon name="diagonal" size={14} />
+        </a>
+      </div>
     </footer>
     <script>
       import '../lib/site';

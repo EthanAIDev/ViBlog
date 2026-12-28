@@ -1,5 +1,5 @@
 .reader-top {
-  padding-block: 32px 39px;
+  padding-block: 28px 32px;
 }
 .reading-progress {
   position: fixed;
@@ -54,7 +54,7 @@
 }
 .article-heading h1 {
   margin: 19px 0 27px;
-  font-size: clamp(34px, 3.1vw, 45px);
+  font-size: clamp(30px, 2.65vw, 39px);
   line-height: 1.4;
   letter-spacing: -0.032em;
   text-wrap: pretty;
@@ -68,7 +68,7 @@
 .article-author {
   gap: 10px;
   font-size: 15px;
-  font-weight: 750;
+  font-weight: 600;
 }
 .article-author:hover {
   color: var(--blue);
@@ -163,8 +163,8 @@
   gap: 19px;
 }
 .case-name h1 {
-  font-size: clamp(38px, 4.2vw, 58px);
-  letter-spacing: -0.06em;
+  font-size: clamp(35px, 3.3vw, 49px);
+  letter-spacing: -0.042em;
 }
 .case-heading p {
   font-size: clamp(17px, 1.5vw, 20px);
@@ -172,8 +172,47 @@
   margin-block: 16px 26px;
   text-wrap: pretty;
 }
+.walkthrough {
+  margin: 0 auto;
+  max-width: 796px;
+}
+.walkthrough.with-example {
+  display: grid;
+  max-width: none;
+  grid-template-columns: minmax(0, 1.55fr) 1fr;
+  gap: 5.5%;
+  align-items: center;
+}
+.evidence h2 {
+  font-size: clamp(20px, 1.85vw, 27px);
+  margin: 14px 0;
+}
+.evidence p {
+  font-size: 16px;
+  color: var(--muted);
+  margin: 10px 0;
+  line-height: 1.8;
+}
+.evidence .subtle-link {
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--blue);
+  min-height: 36px;
+}
+.example-label {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.example-label span {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--blue);
+}
 .case-hero {
-  padding: 5% 7%;
   cursor: zoom-in;
 }
 .case-hero img {
@@ -343,10 +382,26 @@ button:is(:hover, :focus-visible) .zoom-icon {
 }
 .prose blockquote {
   border-radius: 0 12px 12px 0;
-  background: var(--tint);
-  border-left: 3px solid var(--blue);
+  background: transparent;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
   font-size: 0.94em;
-  padding: 17px 23px;
+  padding: 3px 21px;
+}
+.article-shell .prose > blockquote:first-child {
+  border: 0;
+  font-size: 1.09em;
+  line-height: 1.9;
+  color: var(--muted);
+  padding: 0;
+}
+.article-shell .prose > blockquote:first-child strong {
+  font-weight: 550;
+  color: var(--ink);
+}
+.article-heading .byline {
+  border: none;
+  padding-bottom: 0;
 }
 .prose blockquote > :first-child {
   margin-top: 0;
@@ -492,6 +547,35 @@ button:is(:hover, :focus-visible) .zoom-icon {
   rx: 6px;
   ry: 6px;
 }
+.static-flow > svg {
+  --_text: var(--ink);
+  --_text-sec: var(--muted);
+  --_line: color-mix(in srgb, var(--blue) 60%, var(--muted));
+  --_arrow: var(--_line);
+  --_node-fill: color-mix(in srgb, var(--tint) 60%, var(--panel));
+  --_node-stroke: color-mix(in srgb, var(--blue) 50%, var(--line));
+  --bg: var(--panel);
+  --_group-fill: var(--paper);
+  --_group-hdr: var(--shade);
+}
+.static-flow summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 11px;
+}
+.static-flow details {
+  padding: 0 6px;
+}
+.static-flow .code-bar {
+  margin-top: 4px;
+}
+[data-outline] .in-section {
+  color: var(--ink);
+}
+[data-outline] .toc-subheading {
+  padding-block: 4px;
+}
 @media (max-width: 600px) {
   .mermaid-diagram {
     padding: 12px 4px;
@@ -623,6 +707,21 @@ button:is(:hover, :focus-visible) .zoom-icon {
   .article-toc nav {
     margin-top: 16px;
   }
+  .walkthrough.with-example {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    align-items: start;
+  }
+  .evidence h2 {
+    margin-block: 10px;
+  }
+  .evidence p {
+    font-size: 15px;
+  }
+  .evidence .subtle-link {
+    margin-top: 12px;
+  }
   .case-layout {
     margin-top: 38px;
   }
@@ -716,7 +815,7 @@ button:is(:hover, :focus-visible) .zoom-icon {
     padding-top: 33px;
   }
   .case-hero {
-    padding: 5%;
+    padding: 0;
   }
   .gallery-grid {
     grid-template-columns: 1fr;

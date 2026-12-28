@@ -8,7 +8,7 @@ Web，Astro 静态站点。
 
 ## Product Purpose
 
-ViBlog 是 Ethan 的个人技术网站。通过能看见的产品界面和可追溯的实现记录，介绍他在智能体编排、知识检索、Text-to-SQL 与数据分析方面的实践。
+Ethan 的个人技术网站通过产品演示和可追溯的实现记录，介绍他在智能体编排、知识检索、Text-to-SQL 与数据分析方面的实践。
 
 ## Users
 
@@ -25,4 +25,4 @@ ViBlog 是 Ethan 的个人技术网站。通过能看见的产品界面和可追
 
 ## Brand Commitments
 
-站名为 ViBlog，作者为 Ethan。沿用 D 版的浅色和深色，具体设计见 [DESIGN.md](DESIGN.md)。
+公开站名与作者署名均为 Ethan，分别配置。ViBlog 为源码仓库名。沿用 D 版的浅色和深色，具体设计见 [DESIGN.md](DESIGN.md)。

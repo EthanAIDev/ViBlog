@@ -1,0 +1,666 @@
+---
+import Icon from './Icon.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+import type { Project } from '../lib/content';
+import { desk } from '../lib/desk';
+import { identity } from '../../site.config.mjs';
+
+interface Props {
+  project: Project;
+  compact?: boolean;
+}
+const { project, compact = false } = Astro.props;
+// Recast the two demo screens in the repository at a readable scale.
+// The plot follows the Jan–May section of the original cockpit screenshot.
+const months = ['1 月', '2 月', '3 月', '4 月', '5 月'];
+---
+
+<demo-motion class:list={['showcase', compact && 'compact']} data-demo={project.id} aria-hidden="true">
+  {project.id === 'p001' ? (
+    <span class="screen bi-screen">
+      <span class="monitor">
+        <span class="monitor-head">
+          <span class="bi-glyph">
+            <i />
+            <i />
+            <i />
+          </span>
+          经营驾驶舱
+          <span class="monitor-mode">月度</span>
+        </span>
+        <span class="monitor-title">
+          经营趋势 <span class="series">营收</span>
+          <span class="series profit">净利润</span>
+        </span>
+        <svg class="plot" viewBox="0 0 412 134" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id={compact ? 'inkSmall' : 'inkBar'} x2="0" y2="1">
+              <stop offset="0%" stop-color="#b5a6ff" />
+              <stop offset="25%" stop-color="#8569fb" />
+              <stop offset="100%" stop-color="#4522c4" stop-opacity=".08" />
+            </linearGradient>
+          </defs>
+          {[7, 37, 67, 97, 127].map((y) => (
+            <path d={`M0 ${y}H412`} stroke="#c9c4ff" stroke-width=".7" opacity=".19" stroke-dasharray="3 3" />
+          ))}
+          {[92, 113, 121, 100, 26].map((height, i) => (
+            <rect
+              class="column"
+              style={`--step:${i}`}
+              x={28 + i * 80}
+              y={128 - height}
+              width="36"
+              height={height}
+              rx="5"
+              fill={compact ? 'url(#inkSmall)' : 'url(#inkBar)'}
+            />
+          ))}
+          <path
+            class="curve"
+            d="M2 126 C24 126 22 108 46 105 S92 101 126 99 S178 95 206 96 S259 100 286 105 S340 120 366 122"
+            stroke="#68e2ff"
+            stroke-width="2.6"
+            fill="none"
+            pathLength="1"
+          />
+          {[105, 99, 96, 105, 122].map((cy, i) => (
+            <circle cx={46 + 80 * i} cy={cy} r="3" fill="#0c0929" stroke="#94f9ff" stroke-width="2" />
+          ))}
+        </svg>
+        <span class="months">
+          {months.map((m) => (
+            <span>{m}</span>
+          ))}
+        </span>
+      </span>
+      <span class="ask">
+        <span>✦</span> 为什么最近利润下降？ <Icon name="arrow" size={16} />
+      </span>
+    </span>
+  ) : project.id === 'p002' ? (
+    <span class="screen chat-screen">
+      <span class="poster">
+        <span class="chat-brand">
+          <Icon name="motion" /> ChatBI
+        </span>
+        <strong>
+          用一句话
+          <br />
+          查行情。
+        </strong>
+        <small>对话式数据查询</small>
+      </span>
+      <span class="conversation">
+        <span class="question">中芯国际的最高收盘价？</span>
+        <span class="answer">
+          <span class="answer-heading">
+            <span class="chat-emblem">
+              <Icon name="motion" size={14} />
+            </span>{' '}
+            ChatBI <small>查询示例</small>
+          </span>
+          <span class="quote-name">
+            中芯国际 <span>688981.SH</span>
+          </span>
+          <strong>
+            140.13 <small>元</small>
+          </strong>
+          <span class="quote-date">2025-09-30</span>
+          <span class="query-check">
+            <Icon name="check" size={16} /> 已完成查询 <span>查看 SQL</span>
+          </span>
+        </span>
+      </span>
+    </span>
+  ) : project.id === 'p003' ? (
+    <span class="screen site-screen">
+      <span class="sheet">
+        <span class="editor-bar">
+          <i />
+          <i />
+          <i /> index.md
+        </span>
+        <span># 技术笔记</span>
+        <small>## 从 Token 到 Softmax</small>
+        <small>**一个词是怎么生成的？**</small>
+      </span>
+      <span class="typed">
+        <span>{identity.name}</span>
+        <strong>从 Token 到 Softmax</strong>
+        <small>大模型怎样生成文本？</small>
+        <i />
+        <i />
+        <i />
+      </span>
+      <img class="stationery" src={desk.keys.src} alt="" width="140" height="140" />
+    </span>
+  ) : (
+    <span class="screen fallback">
+      <ResponsiveImage src={project.cover} alt="" sizes="(max-width:720px) 90vw, 600px" />
+    </span>
+  )}
+</demo-motion>
+
+<style>
+  .showcase {
+    display: block;
+    container-type: inline-size;
+    isolation: isolate;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.73;
+    overflow: hidden;
+    border-radius: inherit;
+    line-height: 1.4;
+    text-align: left;
+    letter-spacing: 0;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    display: block;
+  }
+  .bi-screen {
+    color: #fff;
+    background:
+      radial-gradient(ellipse at 88% 100%, #5541b0 0%, transparent 55%),
+      radial-gradient(ellipse at 15% 0%, #39247a, transparent 50%), #09081a;
+  }
+  .bi-screen:before,
+  .chat-screen:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(115deg, #9c9dff0e 0 1px, transparent 1px 20px);
+    mask-image: linear-gradient(black, transparent);
+  }
+  .monitor {
+    display: block;
+    position: absolute;
+    width: 80%;
+    top: 11%;
+    left: 9%;
+    padding: 3.8cqw 4cqw 4.4cqw;
+    border-radius: 3.3cqw;
+    background: linear-gradient(140deg, #302b4c 0%, #17152e 39%, #101022 90%);
+    transform: perspective(115cqw) rotateX(7deg) rotateY(10deg) rotateZ(-6deg);
+    box-shadow:
+      inset 0 0 0 0.2cqw #ffffff41,
+      inset 0.18cqw 0.21cqw 0.1cqw #f9f8ff70,
+      0 4cqw 7cqw #050518ab,
+      0 0 7cqw #8972fc32;
+  }
+  .monitor-head,
+  .monitor-title,
+  .months,
+  .ask,
+  .chat-brand,
+  .answer-heading,
+  .query-check,
+  .editor-bar {
+    display: flex;
+    align-items: center;
+  }
+  .monitor-head {
+    gap: 1.5cqw;
+    font-size: 2.6cqw;
+    font-weight: 600;
+    color: #f8f7ff;
+  }
+  .bi-glyph {
+    display: flex;
+    gap: 0.45cqw;
+    align-items: end;
+    justify-content: center;
+    background: linear-gradient(#a597ff, #6537e5);
+    box-shadow:
+      inset 0 0.18cqw 0.2cqw #ffffff90,
+      0 0.6cqw 2cqw #7746ff50;
+    border-radius: 1.25cqw;
+    width: 5cqw;
+    height: 5cqw;
+    padding-bottom: 1.25cqw;
+  }
+  .bi-glyph i {
+    height: 45%;
+    width: 0.48cqw;
+    background: white;
+    border-radius: 1cqw;
+  }
+  .bi-glyph i:nth-child(2) {
+    height: 75%;
+  }
+  .bi-glyph i:last-child {
+    height: 60%;
+  }
+  .monitor-mode {
+    margin-left: auto;
+    font-size: 2cqw;
+    padding: 0.45cqw 1.6cqw;
+    border-radius: 1cqw;
+    background: #ffffff0f;
+    color: #c1bddc;
+  }
+  .monitor-title {
+    font-size: 3.45cqw;
+    font-weight: 620;
+    letter-spacing: -0.035em;
+    margin: 3cqw 0 2cqw;
+  }
+  .series {
+    margin-left: auto;
+    color: #dbd9eb;
+    font-size: 2.2cqw;
+    font-weight: 440;
+    letter-spacing: 0;
+  }
+  .series::before {
+    content: '';
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 0.75cqw;
+    width: 1.4cqw;
+    height: 1.4cqw;
+    border-radius: 50%;
+    background: #9a84fd;
+  }
+  .profit {
+    margin-left: 2.6cqw;
+  }
+  .profit::before {
+    background: #68e2ff;
+  }
+  .plot {
+    width: 100%;
+    height: 22cqw;
+    overflow: visible;
+  }
+  .curve {
+    stroke-dasharray: 1;
+    filter: drop-shadow(0 0 3px #54d0ee90);
+  }
+  .column {
+    transform-box: fill-box;
+    transform-origin: bottom;
+  }
+  .months {
+    justify-content: space-around;
+    color: #aaa9c5;
+    font-size: 1.8cqw;
+    margin-top: 1cqw;
+  }
+  .ask {
+    gap: 1.7cqw;
+    position: absolute;
+    bottom: 7%;
+    right: 6%;
+    background: linear-gradient(115deg, #3f3468fa, #1d193bfa);
+    color: #faf9ff;
+    padding: 1.9cqw 2cqw 1.9cqw 3cqw;
+    border-radius: 3cqw;
+    box-shadow:
+      inset 0 0 0 0.17cqw #ccbcff70,
+      0 0.9cqw 4cqw #06061f9c;
+    transform: rotate(1.8deg);
+    font-size: 2.85cqw;
+    font-weight: 500;
+  }
+  .ask span {
+    color: #bda1ff;
+    font-size: 3.8cqw;
+    line-height: 1;
+  }
+  .ask :global(svg) {
+    border-radius: 50%;
+    background: #9175ff;
+    color: white;
+    padding: 1cqw;
+    width: 5cqw;
+    height: 5cqw;
+  }
+  .chat-screen {
+    background:
+      radial-gradient(ellipse at 83% 92%, #8cbaf5, transparent 55%),
+      radial-gradient(ellipse at 90% 7%, #bddefe, transparent 51%),
+      linear-gradient(140deg, #f0f7ff, #dcefff 60%, #b5d5fc);
+    color: #102348;
+  }
+  .chat-screen:before {
+    background: radial-gradient(#597fbd42 0.085cqw, transparent 0.16cqw) 0 0 / 1.7cqw 1.7cqw;
+    mask-image: linear-gradient(60deg, #1112, #111);
+  }
+  .poster {
+    position: absolute;
+    left: 7%;
+    top: 15%;
+    height: 72%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2.75cqw;
+  }
+  .chat-brand {
+    font-size: 3.1cqw;
+    font-weight: 750;
+    letter-spacing: -0.045em;
+    gap: 1.1cqw;
+  }
+  .chat-brand :global(svg),
+  .chat-emblem {
+    color: white;
+    width: 5.5cqw;
+    height: 5.5cqw;
+    border-radius: 1.6cqw;
+    padding: 1.1cqw;
+    background: linear-gradient(140deg, #699dff, #1246db);
+    box-shadow:
+      inset 0.1cqw 0.2cqw 0.3cqw #ffffffa0,
+      0 0.55cqw 1cqw #366fdb21;
+    stroke-width: 2.2;
+  }
+  .poster strong {
+    font-size: 6.2cqw;
+    font-weight: 660;
+    letter-spacing: -0.052em;
+    line-height: 1.22;
+  }
+  .poster small {
+    font-size: 2.34cqw;
+    color: #455e83;
+  }
+  .conversation {
+    display: flex;
+    flex-direction: column;
+    gap: 1.85cqw;
+    position: absolute;
+    top: 50%;
+    right: 6%;
+    width: 49%;
+    transform: translateY(-50%) rotate(2.8deg);
+  }
+  .question {
+    align-self: flex-end;
+    border-radius: 3cqw 3cqw 0.6cqw 3cqw;
+    background: linear-gradient(110deg, #4a89ff, #1748d7);
+    color: #fff;
+    font-size: 2.75cqw;
+    padding: 1.8cqw 2.5cqw;
+    box-shadow:
+      0 0.8cqw 2.3cqw #274ca73d,
+      inset 0 0.1cqw 0.25cqw #fff9;
+  }
+  .answer {
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    width: 87%;
+    border-radius: 0.8cqw 3cqw 3cqw 3cqw;
+    background: linear-gradient(135deg, white, #f1f6ff);
+    padding: 3.3cqw;
+    box-shadow:
+      inset 0 0 0 0.2cqw #fff,
+      0 2cqw 5cqw #21468230,
+      0 0.35cqw 0.6cqw #344f8022;
+  }
+  .answer-heading {
+    gap: 1cqw;
+    font-size: 2.45cqw;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .chat-emblem {
+    display: grid;
+    place-items: center;
+    width: 3.5cqw;
+    height: 3.5cqw;
+    border-radius: 0.95cqw;
+    padding: 0;
+  }
+  .chat-emblem :global(svg) {
+    width: 2.65cqw;
+    height: 2.65cqw;
+  }
+  .answer-heading small {
+    margin-left: auto;
+    font-size: 1.9cqw;
+    color: #60708b;
+    font-weight: 450;
+  }
+  .quote-name {
+    margin-top: 2.4cqw;
+    font-weight: 600;
+    font-size: 2.55cqw;
+  }
+  .quote-name span,
+  .quote-date {
+    font: 2cqw var(--mono);
+    color: #576e92;
+  }
+  .answer strong {
+    font-size: 6.35cqw;
+    letter-spacing: -0.042em;
+    line-height: 1.27;
+  }
+  .answer strong small {
+    font-size: 2.55cqw;
+  }
+  .query-check {
+    margin-top: 2.1cqw;
+    border-top: 1px solid #e2e9f4;
+    padding-top: 2cqw;
+    color: #586884;
+    gap: 1cqw;
+    font-size: 1.92cqw;
+  }
+  .query-check :global(svg) {
+    color: white;
+    background: #169975;
+    border-radius: 50%;
+    padding: 0.36cqw;
+    width: 2.5cqw;
+    height: 2.5cqw;
+  }
+  .query-check span {
+    margin-left: auto;
+    color: #325bb9;
+  }
+  .site-screen {
+    background: linear-gradient(140deg, #fbf3df, #e6cba8);
+    color: #1a1a1a;
+  }
+  .sheet,
+  .typed {
+    position: absolute;
+    display: grid;
+    gap: 2.4cqw;
+    width: 50%;
+    font: 2.35cqw var(--mono);
+    padding: 3.2cqw;
+    height: 67%;
+    box-shadow: 0 1cqw 5cqw #6c401d33;
+    border-radius: 2cqw;
+  }
+  .sheet {
+    left: 12%;
+    top: 13%;
+    background: #242328;
+    color: #eee;
+    transform: rotate(-6deg);
+  }
+  .sheet span + span {
+    color: #7bb6ff;
+  }
+  .sheet small {
+    color: #e2bd9c;
+  }
+  .editor-bar {
+    gap: 0.8cqw;
+    font-size: 2cqw;
+    color: #b7b7c0;
+  }
+  .editor-bar i {
+    border-radius: 50%;
+    width: 1.2cqw;
+    height: 1.2cqw;
+    background: #ff936e;
+  }
+  .editor-bar i + i {
+    background: #e8c874;
+  }
+  .editor-bar i:nth-child(3) {
+    background: #72d0b7;
+    margin-right: 2cqw;
+  }
+  .typed {
+    right: 11%;
+    top: 23%;
+    transform: rotate(4deg);
+    background: #fffdf9;
+    font:
+      2.75cqw 'Manrope Variable',
+      sans-serif;
+  }
+  .typed span {
+    color: #3451c8;
+    font-weight: 650;
+    font-size: 2.35cqw;
+  }
+  .typed strong {
+    font-size: 3.35cqw;
+  }
+  .typed i {
+    background: #e8e5e1;
+    width: 90%;
+    height: 0.7cqw;
+  }
+  .typed i:last-child {
+    width: 65%;
+  }
+  .stationery {
+    width: 26%;
+    bottom: 3%;
+    left: 18%;
+    position: absolute;
+    filter: drop-shadow(0 4px 12px #39251555);
+  }
+  .fallback {
+    display: grid;
+    place-items: center;
+    background: var(--shade);
+    padding: 5%;
+  }
+  .fallback img {
+    max-height: 100%;
+    object-fit: contain;
+  }
+  :global([data-theme='dark']) .chat-screen,
+  :global([data-theme='dark']) .site-screen {
+    filter: brightness(0.8) saturate(0.86);
+  }
+  :global([data-theme='dark']) .bi-screen {
+    filter: brightness(0.94);
+  }
+  @container (max-width:380px) {
+    .monitor-head {
+      font-size: 3.1cqw;
+    }
+    .monitor-title {
+      font-size: 3.65cqw;
+    }
+    .series {
+      font-size: 2.7cqw;
+    }
+    .ask {
+      font-size: 3.35cqw;
+      bottom: 6%;
+    }
+    .poster small,
+    .query-check {
+      display: none;
+    }
+    .poster strong {
+      font-size: 5.2cqw;
+    }
+    .poster {
+      left: 5%;
+    }
+    .chat-brand {
+      font-size: 3.5cqw;
+    }
+    .conversation {
+      width: 59%;
+      right: 4%;
+    }
+    .question {
+      font-size: 3.25cqw;
+    }
+    .answer-heading {
+      font-size: 3cqw;
+    }
+    .quote-name {
+      font-size: 3.2cqw;
+    }
+    .answer strong {
+      font-size: 7.2cqw;
+    }
+    .quote-name span,
+    .quote-date,
+    .answer-heading small {
+      font-size: 2.55cqw;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.showcase.play) .column {
+      animation: grow 0.68s var(--ease) both;
+      animation-delay: calc(var(--step) * 90ms);
+    }
+    :global(.showcase.play) .curve {
+      animation: trace 1s 0.26s var(--ease) both;
+    }
+    :global(.showcase.play) .ask,
+    :global(.showcase.play) .answer,
+    :global(.showcase.play) .typed {
+      animation: reply 0.56s 0.3s var(--spring) both;
+    }
+    :global(.showcase.play) .question {
+      animation: reply 0.4s var(--ease) both;
+    }
+    @keyframes grow {
+      from {
+        transform: scaleY(0.03);
+      }
+    }
+    @keyframes trace {
+      from {
+        stroke-dashoffset: 1;
+      }
+    }
+    @keyframes reply {
+      from {
+        opacity: 0;
+        translate: 0 5cqw;
+        scale: 0.94;
+      }
+    }
+  }
+</style>
+<script>
+  class DemoMotion extends HTMLElement {
+    private observer?: IntersectionObserver;
+    connectedCallback() {
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          for (const { isIntersecting, target } of entries) target.classList.toggle('play', isIntersecting);
+        },
+        { threshold: 0.3 },
+      );
+      this.observer.observe(this);
+    }
+    disconnectedCallback() {
+      this.observer?.disconnect();
+    }
+  }
+  if (!customElements.get('demo-motion')) customElements.define('demo-motion', DemoMotion);
+</script>

@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
+import Showcase from '../../components/Showcase.astro';
 import GalleryDialog from '../../components/GalleryDialog.astro';
 import ResponsiveImage from '../../components/ResponsiveImage.astro';
 import { getProjects, renderMarkdown } from '../../lib/content';
@@ -25,12 +26,30 @@ const sections = await Promise.all(
     .filter(([, , md]) => md)
     .map(async ([id, title, md]) => ({ id, title, html: await renderMarkdown(md, href) })),
 );
-const hero = project.id === 'p002' ? gallery.find((g) => g.src.includes('会话页')) : undefined;
+const demo: Record<string, { question: string; result: string; proof: string }> = {
+  p001: {
+    question: '最近利润为什么下降？',
+    result: '示例中利润比前期少了 1.84%。按区域拆开，东北和西北的利润偏低。',
+    proof: '打开分析记录，能逐步核对原始问题、查询语句和各区域的计算结果。',
+  },
+  p002: {
+    question: '中芯国际的最高收盘价是多少？',
+    result: '截图所用样本中，最高收盘价为 140.13 元，对应 2025 年 9 月 30 日。',
+    proof: '回答下方保留查询用的 SQL、日期和价格，方便与原始记录交叉核对。',
+  },
+};
+const example = demo[project.id];
+const hero =
+  project.id === 'p002'
+    ? gallery.find((g) => g.src.includes('会话页'))
+    : project.id === 'p001'
+      ? gallery.find((g) => g.src.includes('result-insights'))
+      : undefined;
 const cover = hero ? href + hero.src : project.cover;
 const label = (text: string) => text.replace(/^\d+[\s-]*/, '').replace(/\.(png|webp|jpe?g)$/i, '');
 ---
 
-<Layout title={`${project.name} — ViBlog`} description={project.shortSummary} page="project">
+<Layout title={project.name} description={project.shortSummary} page="project">
   <div class="wrap case" data-project={project.id}>
     <div class="reader-top">
       <a class="back-link" href="/projects/">
@@ -65,26 +84,38 @@ const label = (text: string) => text.replace(/^\d+[\s-]*/, '').replace(/\.(png|w
         )}
       </div>
     </header>
-    <button
-      type="button"
-      class="display-stage case-hero"
-      data-gallery-image={cover}
-      data-caption={hero ? label(hero.caption || hero.alt) : project.title}
-      aria-label="放大项目界面"
-    >
-      <span class="product-window">
-        <ResponsiveImage
-          src={cover}
-          alt={project.title + '界面'}
-          loading="eager"
-          fetchpriority="high"
-          sizes="(max-width:1200px) 90vw, 1040px"
-        />
-      </span>
-      <span class="zoom-icon">
-        <Icon name="zoom" size={19} />
-      </span>
-    </button>
+    <div class:list={['walkthrough', example && 'with-example']}>
+      <button
+        type="button"
+        class="display-stage case-hero"
+        data-gallery-image={cover}
+        data-caption={hero ? label(hero.caption || hero.alt) : project.title}
+        aria-label="放大项目界面"
+      >
+        <Showcase project={project} />
+        <span class="zoom-icon">
+          <Icon name="zoom" size={19} />
+        </span>
+      </button>
+      {example && (
+        <div class="evidence">
+          <div class="example-label">
+            <span></span>查询示例
+          </div>
+          <h2>{example.question}</h2>
+          <p>{example.result}</p>
+          <p>{example.proof}</p>
+          <button
+            type="button"
+            class="subtle-link"
+            data-gallery-image={cover}
+            data-caption={hero ? label(hero.caption || hero.alt) : project.title}
+          >
+            查看原始界面 <Icon name="zoom" size={16} />
+          </button>
+        </div>
+      )}
+    </div>
     <div class="case-layout">
       <aside class="case-nav">
         <strong>{project.title}</strong>
@@ -103,8 +134,7 @@ const label = (text: string) => text.replace(/^\d+[\s-]*/, '').replace(/\.(png|w
       <div class="case-content">
         {project.id === 'p003' && (
           <p class="version-note">
-            现在的 ViBlog 使用 Astro 和 React 构建。下文记录早期版本的实现，界面档案保留了历次改版，最新实现见{' '}
-            <a href={links.github}>GitHub</a>。
+            这个项目就是你正在浏览的网站。源代码和改版记录都在 <a href={links.github}>GitHub 仓库 ViBlog</a>。
           </p>
         )}
         {sections.map(({ id, title, html }) => (

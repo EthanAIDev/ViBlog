@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { site, resolveSite } from '../site.config.mjs';
+import { site, resolveSite, identity } from '../site.config.mjs';
 
 const directory = process.env.BUILD_DIR || 'dist';
 const checks = [];
@@ -100,6 +100,41 @@ await check('all pages provide navigation, a single heading and a two-mode theme
   }
 });
 
+await check('pages and social metadata use the configured public name', async () => {
+  const name = identity.name.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  for (const route of routes) {
+    const html = await fs.readFile(path.join(directory, route), 'utf8');
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    assert.ok(
+      route === 'index.html' ? title?.startsWith(name + ' — ') : title?.endsWith(' — ' + name),
+      route,
+    );
+    assert.ok(html.includes(`property="og:site_name" content="${name.replaceAll('"', '&quot;')}"`), route);
+    assert.ok(html.includes('data-copy="' + identity.email + '"'), route);
+  }
+});
+
+await check('project previews link to the matching project and its original gallery', async () => {
+  const listing = await fs.readFile(path.join(directory, 'projects/index.html'), 'utf8');
+  for (const { id } of projects) {
+    const page = await fs.readFile(path.join(directory, 'projects', id, 'index.html'), 'utf8');
+    assert.ok(listing.includes(`href="/projects/${id}/"`), id);
+    for (const html of [listing, page]) assert.ok(html.includes(`data-demo="${id}"`), id);
+    assert.ok(page.includes('data-gallery-image="/projects/' + id + '/'), id);
+  }
+});
+
+await check('static flowcharts include local SVG geometry and a source disclosure', async () => {
+  for (const { id } of articles) {
+    const md = await fs.readFile(path.join(directory, 'articles', id, 'index.md'), 'utf8');
+    if (!/^```mermaid\s+(?:flowchart|graph)\s/m.test(md)) continue;
+    const html = await fs.readFile(path.join(directory, 'articles', id, 'index.html'), 'utf8');
+    assert.ok(html.includes('class="mermaid-diagram static-flow"'), id);
+    assert.ok(html.includes('class="node"') && html.includes('查看图表源码'), id);
+    assert.ok(!html.includes('fonts.googleapis.com') && !html.includes('class="language-mermaid"'), id);
+  }
+});
+
 await check('site links, anchors and local display images resolve in the static output', async () => {
   const origin = 'https://site.invalid';
   const pages = new Map();
@@ -158,7 +193,6 @@ await check(
     }
     for (const route of [
       'index.html',
-      'projects/index.html',
       'about/index.html',
       'projects/p001/index.html',
       'articles/10000001/index.html',

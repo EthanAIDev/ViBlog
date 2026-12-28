@@ -20,7 +20,7 @@
 }
 .search-field > div,
 .category-field {
-  height: 54px;
+  height: 46px;
   border: 1px solid var(--line);
   background: var(--panel);
   border-radius: 14px;
@@ -60,7 +60,7 @@
   color: var(--faint);
 }
 .category-field {
-  width: 160px;
+  width: 144px;
   position: relative;
 }
 .category-field select {
@@ -73,7 +73,7 @@
 .category-field svg {
   position: absolute;
   right: 15px;
-  top: 18px;
+  top: 15px;
   pointer-events: none;
 }
 .search-clear {
@@ -81,13 +81,49 @@
   background: var(--shade);
   border-radius: 50%;
 }
+.filter-toggle {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 19px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  font-size: 14px;
+}
+.filter-toggle i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.filter-toggle:hover,
+.filter-toggle[aria-expanded='true'] {
+  color: var(--blue);
+  background: var(--tint);
+  border-color: transparent;
+}
+.filters-panel {
+  display: flex;
+  align-items: start;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 20px;
+  background: color-mix(in srgb, var(--shade) 70%, transparent);
+  border-radius: 16px;
+  margin-top: 14px;
+  animation: appear 0.23s var(--ease);
+}
 .topic-filter,
 .writing-tags {
   gap: 7px;
   flex-wrap: wrap;
 }
 .topic-filter {
-  padding: 20px 0 32px;
+  flex: 1;
+  padding: 4px 0;
 }
 .topic-filter button {
   color: var(--muted);
@@ -104,7 +140,7 @@
 }
 .filter-status-bar {
   justify-content: space-between;
-  padding: 10px 0 18px;
+  padding: 18px 0 14px;
   font-size: 14px;
   gap: 12px;
   color: var(--faint);
@@ -117,7 +153,8 @@
   overflow-wrap: anywhere;
 }
 .writing-row {
-  padding: 34px 0;
+  position: relative;
+  padding: 28px 0;
   display: grid;
   grid-template-columns: 142px 1fr 38px;
   gap: 24px;
@@ -136,14 +173,14 @@
   color: var(--ink);
 }
 .writing-body h2 {
-  font-size: 23px;
+  font-size: 22px;
   line-height: 1.48;
   letter-spacing: -0.025em;
-  font-weight: 730;
+  font-weight: 610;
 }
 .writing-body p {
   color: var(--muted);
-  margin: 12px 0 16px;
+  margin: 8px 0 10px;
   font-size: 15px;
   line-height: 1.9;
 }
@@ -151,6 +188,30 @@
   gap: 6px 14px;
   color: var(--faint);
   font-size: 13px;
+}
+.writing-row h2 a:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.writing-row:before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 4px -16px;
+  border-radius: 14px;
+  background: var(--blue);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.writing-row:has(h2 a:is(:hover, :focus-visible)):before {
+  opacity: 0.04;
+}
+.row-arrow {
+  pointer-events: none;
+}
+.writing-tags button {
+  position: relative;
 }
 .writing-tags :is(a, button) {
   padding-block: 3px;
@@ -229,9 +290,18 @@
     right: 9px;
     top: 14px;
   }
+  .filters-panel {
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+  }
+  .filter-toggle {
+    padding: 0 13px;
+    border-radius: 12px;
+  }
   .topic-filter {
     gap: 5px;
-    padding: 15px 0 18px;
+    padding: 0;
   }
   .topic-filter button {
     font-size: 13px;
@@ -244,7 +314,11 @@
   .writing-row {
     grid-template-columns: 1fr 22px;
     gap: 9px 4px;
-    padding: 22px 0;
+    padding: 19px 0;
+  }
+  .writing-tags {
+    font-size: 12px;
+    gap: 4px 11px;
   }
   .writing-date {
     flex-direction: row;
@@ -265,7 +339,8 @@
   }
   .writing-body p {
     font-size: 14px;
-    margin: 9px 0 11px;
+    margin: 7px 0 5px;
+    line-height: 1.72;
   }
   .row-arrow,
   .row-arrow svg {

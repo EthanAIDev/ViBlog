@@ -1,8 +1,12 @@
-# ViBlog · Ethan 的项目与技术笔记
+# Ethan 的项目与技术笔记
 
-[ViBlog](https://exl.qzz.io/) 展示 Ethan 做的 AI 数据工具、实现过程与开发笔记。首页可以从一句话介绍直接进入项目，也可以点开六件桌面物品，找到相关笔记或项目截图。
+[Ethan](https://exl.qzz.io/) 展示我做的 AI 数据工具、实现过程与开发笔记。首页可以直接进入项目，也可以点开桌面物品，找到相关笔记或项目截图。ViBlog 是这个网站的源码仓库。
 
-![ViBlog 浅色首页](public/social/cover.jpg)
+![Ethan 浅色首页](public/social/cover.jpg)
+
+## 站名
+
+[site.config.mjs](site.config.mjs) 中的 `identity.name` 是站名，默认为 Ethan。设置构建环境变量 `SITE_NAME` 可单独覆盖。更新后重新构建即可同步导航、浏览器标题、分享信息和旧地址跳转页。作者署名、联系方式、GitHub 仓库和域名各自独立。分享图是实拍的页面截图，修改字标后可一并更新 `public/social/cover.jpg`。
 
 ## 本地运行
 

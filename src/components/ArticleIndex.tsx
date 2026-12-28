@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Post } from '../lib/content';
 import ReactIcon from './ReactIcon';
 
@@ -10,6 +10,8 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
   const [category, setCategory] = useState('全部');
   const [tag, setTag] = useState('全部');
   const [page, setPage] = useState(1);
+  const [expanded, setExpanded] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -46,7 +48,7 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
         (post) =>
           (category === '全部' || post.type === category) &&
           (tag === '全部' || post.tags.includes(tag)) &&
-          `${post.title} ${post.listTitle || ''} ${post.excerpt || ''} ${post.summary} ${post.tags.join(' ')}`
+          `${post.title} ${post.type} ${post.listTitle || ''} ${post.excerpt || ''} ${post.summary} ${post.tags.join(' ')}`
             .toLocaleLowerCase()
             .includes(query.trim().toLocaleLowerCase()),
       ),
@@ -133,6 +135,30 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
             )}
           </div>
         </div>
+        <button
+          className="filter-toggle"
+          type="button"
+          ref={toggle}
+          aria-expanded={expanded}
+          aria-controls="post-filters"
+          onClick={() => setExpanded(!expanded)}
+        >
+          <ReactIcon name="filter" size={17} />
+          筛选
+          {(tag !== '全部' || category !== '全部') && <i />}
+        </button>
+      </div>
+      <div
+        className="filters-panel"
+        id="post-filters"
+        hidden={!expanded}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            setExpanded(false);
+            toggle.current?.focus();
+          }
+        }}
+      >
         <div className="category-field">
           <ReactIcon name="chevron" size={16} />
           <select
@@ -151,16 +177,14 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
             ))}
           </select>
         </div>
+        <div className="topic-filter" role="group" aria-label="按主题筛选">
+          {tags.map((value) => (
+            <button key={value} type="button" aria-pressed={tag === value} onClick={() => toggleTag(value)}>
+              {value === '全部' ? '所有主题' : value}
+            </button>
+          ))}
+        </div>
       </div>
-
-      <div className="topic-filter" role="group" aria-label="按主题筛选">
-        {tags.map((value) => (
-          <button key={value} type="button" aria-pressed={tag === value} onClick={() => toggleTag(value)}>
-            {value === '全部' ? '所有主题' : value}
-          </button>
-        ))}
-      </div>
-
       <div className="filter-status-bar">
         <p className="result-count" role="status">
           {filtered.length} 篇笔记
@@ -202,9 +226,9 @@ export default function ArticleIndex({ posts }: { posts: Post[] }) {
                 ))}
               </div>
             </div>
-            <a className="row-arrow" href={post.href} aria-label={`阅读：${post.title}`}>
-              <ReactIcon name="diagonal" size={24} />
-            </a>
+            <span className="row-arrow" aria-hidden="true">
+              <ReactIcon name="diagonal" size={21} />
+            </span>
           </article>
         ))}
         {filtered.length === 0 && (

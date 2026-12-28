@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import ResponsiveImage from '../components/ResponsiveImage.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Showcase from '../components/Showcase.astro';
 import NoteList from '../components/NoteList.astro';
 import Desktop from '../components/Desktop.astro';
 import { getPosts, getProjects } from '../lib/content';
@@ -10,30 +11,59 @@ import { desk, projectObjects } from '../lib/desk';
 import '../styles/home.css';
 
 const projects = getProjects().slice(0, 2);
+const previewCaptions: Record<string, string> = {
+  p001: '利润下降 1.84%，先看东北和西北',
+  p002: '查到价格和日期，也能核对 SQL',
+};
+// A deterministic sky keeps server output stable during navigation.
+const stars = Array.from({ length: 63 }, (_, i) => ({ x: (i * 271.83) % 99, y: (i * i * 7.537 + 9) % 96 }));
 const posts = getPosts().slice(0, 5);
 ---
 
 <Layout>
   <section class="intro" aria-labelledby="greeting">
+    <div class="night-sky" aria-hidden="true">
+      {stars.map(({ x, y }, i) => (
+        <i
+          class:list={[i % 9 === 0 && 'spark']}
+          style={`left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--n:${i % 6}`}
+        />
+      ))}
+    </div>
+    <Desktop />
     <div class="intro-copy">
-      <a class="portrait" href="/about/" aria-label="了解 Ethan">
-        <ResponsiveImage src="/assets/avatars/about-avatar.jpg" loading="eager" sizes="74px" alt="" />
-      </a>
+      <p class="greeting">
+        你好，我是
+        <a class="portrait" href="/about/" aria-label="了解 Ethan">
+          <ResponsiveImage src="/assets/avatars/about-avatar.jpg" loading="eager" sizes="52px" alt="" />
+          <span lang="en">Ethan</span>
+        </a>
+        。
+      </p>
       <h1 id="greeting">
-        你好，我是 <span lang="en">Ethan</span>。
+        我做 <strong lang="en">AI Agent</strong>，<wbr />
+        帮人用<strong>一句话查数据</strong>。
       </h1>
-      <p class="intro-line">我做 AI Agent，帮人用一句话查数据。</p>
       {projects.length > 0 && (
         <div class="intro-work">
           <span class="recent-label">最近在做</span>
           {projects.map((project, i) => (
             <>
               {i > 0 && <span>和</span>}
-              <a href={project.href} class="project-chip">
-                <img src={desk[projectObjects[project.id] || 'chip'].src} alt="" width="36" height="36" />
-                {project.name}
-                <Icon name="diagonal" size={21} />
-              </a>
+              <span class="chip-wrap">
+                <a href={project.href} class="project-chip">
+                  <img src={desk[projectObjects[project.id] || 'chip'].src} alt="" width="36" height="36" />
+                  {project.name}
+                  <Icon name="diagonal" size={15} />
+                </a>
+                <span class="chip-peek" aria-hidden="true">
+                  <Showcase project={project} compact />
+                  <span>
+                    {previewCaptions[project.id] || project.name}
+                    <Icon name="diagonal" size={16} />
+                  </span>
+                </span>
+              </span>
             </>
           ))}
         </div>
@@ -47,12 +77,16 @@ const posts = getPosts().slice(0, 5);
         </a>
       </div>
     </div>
-    <Desktop />
   </section>
   <div class="wrap">
     <section id="selected-work">
       <div class="section-head">
-        <h2>精选项目</h2>
+        <h2>
+          <span class="part-no" aria-hidden="true">
+            01
+          </span>
+          精选项目
+        </h2>
         <a href="/projects/">
           全部项目 <Icon name="diagonal" size={18} />
         </a>
@@ -65,12 +99,17 @@ const posts = getPosts().slice(0, 5);
     </section>
     <section class="latest" id="notes">
       <div class="section-head">
-        <h2>技术笔记</h2>
+        <h2>
+          <span class="part-no" aria-hidden="true">
+            02
+          </span>
+          技术笔记
+        </h2>
         <a href="/posts/">
           全部文章 <Icon name="diagonal" size={18} />
         </a>
       </div>
-      <NoteList posts={posts} />
+      <NoteList posts={posts} summaries />
     </section>
   </div>
 </Layout>

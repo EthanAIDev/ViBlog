@@ -21,7 +21,7 @@ const others = getPosts()
   .slice(0, 2);
 ---
 
-<Layout title={`${post.title} — ViBlog`} description={post.excerpt || post.summary} page="article">
+<Layout title={post.title} description={post.excerpt || post.summary} page="article">
   <div class="reading-progress" aria-hidden="true"></div>
   <div class="wrap reader">
     <div class="reader-top">
@@ -69,11 +69,11 @@ const others = getPosts()
               文章目录 <Icon name="chevron" size={18} />
             </summary>
             <nav aria-label="移动端文章目录">
-              {toc.map(({ id, text, depth }) => (
-                <a class:list={[depth === 3 && 'toc-subheading']} href={'#' + id}>
-                  {text}
-                </a>
-              ))}
+              {toc
+                .filter(({ depth }) => depth === 2 || !toc.some((item) => item.depth === 2))
+                .map(({ id, text }) => (
+                  <a href={'#' + id}>{text}</a>
+                ))}
             </nav>
           </details>
         )}

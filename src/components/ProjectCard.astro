@@ -1,17 +1,15 @@
 ---
 import type { Project } from '../lib/content';
 import Icon from './Icon.astro';
-import ResponsiveImage from './ResponsiveImage.astro';
+import Showcase from './Showcase.astro';
+import { desk, projectObjects } from '../lib/desk';
 interface Props {
   project: Project;
   expanded?: boolean;
 }
 const { project, expanded = false } = Astro.props;
-const conversation =
-  project.id === 'p002' ? project.gallery.find((item) => item.src.includes('会话页')) : undefined;
-const image = conversation ? project.href + conversation.src : project.cover;
 const descriptions: Record<string, string> = {
-  p001: '从经营问题到 SQL、图表和分析过程。',
+  p001: '从一条利润预警，追到具体的区域和渠道。',
   p002: '用自然语言查询股票行情，比较价格走势。',
 };
 ---
@@ -19,16 +17,10 @@ const descriptions: Record<string, string> = {
 <article class="project-card" data-project={project.id}>
   <a class="card-link" href={project.href}>
     <div class="display-stage">
-      <div class="product-window">
-        <ResponsiveImage
-          src={image}
-          alt={project.name + ' 界面预览'}
-          sizes="(max-width: 720px) 84vw, (max-width: 1280px) 40vw, 510px"
-          loading={expanded || project.id === 'p001' ? 'eager' : 'lazy'}
-        />
-      </div>
+      <Showcase project={project} />
     </div>
     <div class="card-title">
+      <img src={desk[projectObjects[project.id] || 'chip'].src} alt="" width="32" height="32" />
       <h3>{project.name}</h3>
       <Icon name="diagonal" size={25} />
     </div>

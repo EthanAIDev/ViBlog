@@ -15,7 +15,7 @@ export function initGallery(signal: AbortSignal) {
   const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-gallery-image]')];
   // Project covers are also present in the screenshot gallery.
   const ordered = [...triggers].sort(
-    (a, b) => Number(a.classList.contains('case-hero')) - Number(b.classList.contains('case-hero')),
+    (a, b) => Number(!!a.closest('.walkthrough')) - Number(!!b.closest('.walkthrough')),
   );
   const slides = [
     ...new Map(ordered.map((button) => [button.dataset.galleryImage!, button.dataset.caption!])).entries(),
